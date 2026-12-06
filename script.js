@@ -20,7 +20,7 @@ const DATA = {
     {slug: "hectic-lab", title: "Hectic Lab", date: "2026", kind: "Full-stack studio management portfolio",
      text: "A full-stack studio management portfolio with role-based editing, an AI chatbot that answers from the database, live analytics and a versioned API. Currently shows demo data.",
      stack: "React, TypeScript, Vite, Tailwind, Django, DRF, PostgreSQL, Gemini, Railway, Vercel",
-     cover: {src: "assets/images/projects/hectic-lab/home.png", caption: "Hectic Lab home page"},
+     cover: {src: "assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
      links: [{label: "Live site", href: "https://hectic-labs.vercel.app/"}, {label: "API", href: "https://hl-portfolio-production.up.railway.app/api/v1/"}, {label: "Source", href: "https://github.com/afrinz1/hl-portfolio"}],
      detail: {
       role: "Full-stack developer", timeline: "2026",
@@ -41,15 +41,15 @@ const DATA = {
         "Six models cover projects, studio details, inquiries, the AI assistant, Instagram analytics and authentication."],
       decisions: "Things that broke along the way: I deleted the wrong migration and thought the database was gone. I forgot the Gemini API key in the deployed environment, and the AI simply stopped answering. I also hit a CSRF bug with editor authentication, which is now fixed. An Instagram analytics model is still unused, because Instagram’s API needs business verification. The biggest lesson: it’s not the models, it’s making them talk to each other. Next up: user dashboards, the Instagram integration, and the streaming chat I deleted.",
       shots: [
-        {src: "assets/images/projects/hectic-lab/home.png", caption: "Hectic Lab home page"},
-        {src: "assets/images/projects/hectic-lab/backend.png", caption: "Hectic Lab backend"},
-        {src: "assets/images/projects/hectic-lab/editor.png", caption: "Hectic Lab editor"}
+        {src: "assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
+        {src: "assets/images/projects/hectic-lab/backend.webp", caption: "Hectic Lab backend"},
+        {src: "assets/images/projects/hectic-lab/editor.webp", caption: "Hectic Lab editor"}
       ]
      }},
     {slug: "amsham", title: "Amsham", date: "2026", kind: "Anonymous messaging app, a hobby project",
      text: "A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.",
      stack: "Figma, React, TypeScript, Django, PostgreSQL, Vercel, Railway",
-     cover: {src: "assets/images/projects/amsham/home.png", caption: "Amsham home page"},
+     cover: {src: "assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
      links: [{label: "Live site", href: "https://amsham-frontend-lyart.vercel.app/"}],
      detail: {
       role: "Designer and developer", timeline: "2026",
@@ -66,15 +66,15 @@ const DATA = {
         "Design: Figma."],
       decisions: "Getting it deployed took way too many failed attempts, but a proper backend with proper endpoints came out of it.",
       shots: [
-        {src: "assets/images/projects/amsham/home.png", caption: "Amsham home page"},
-        {src: "assets/images/projects/amsham/backend.png", caption: "Amsham backend"},
-        {src: "assets/images/projects/amsham/Slice 1.jpg", caption: "Amsham messaging interface"}
+        {src: "assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
+        {src: "assets/images/projects/amsham/backend.webp", caption: "Amsham backend"},
+        {src: "assets/images/projects/amsham/Slice 1.webp", caption: "Amsham messaging interface"}
       ]
      }},
     {slug: "kudumbashri", title: "Kudumbashri", date: "2026", kind: "Real-time chat application",
      text: "A full-stack real-time chat app for connecting, messaging and sharing images instantly, with live online status and 30+ themes.",
      stack: "React, Vite, Tailwind CSS, DaisyUI, Zustand, Node.js, Express, MongoDB, Socket.io, Cloudinary",
-     cover: {src: "assets/images/projects/kudumbashri/home.png", caption: "Kudumbashri home page"},
+     cover: {src: "assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"},
      links: [{label: "Live demo", href: "https://mern-project-unzm.onrender.com/login"}, {label: "Source", href: "https://github.com/afrinz1/Mern---project"}],
      detail: {
       role: "Full-stack developer", timeline: "2026",
@@ -95,13 +95,13 @@ const DATA = {
         "Deployment: Render’s free tier. To stop the free server from sleeping, UptimeRobot pings it every 15 minutes."],
       decisions: "[Add: the bugs you fixed along the way, and what each one taught you.]",
       shots: [
-        {src: "assets/images/projects/kudumbashri/home.png", caption: "Kudumbashri home page"}
+        {src: "assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"}
       ]
      }},
     {slug: "camzon", title: "CAMZON", date: "2026, ongoing", kind: "Bathware brand site, in development",
      text: "A responsive React site for a premium bathware brand, with a filterable catalog of 331 products across 26 collections. Still in development: a backend API and an admin dashboard are being added.",
      stack: "React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion",
-     cover: {src: "assets/images/projects/camzon/home.png", caption: "CAMZON home page"},
+     cover: {src: "assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
      links: [{label: "Live site", href: "https://www.camzonlifestyle.com/"}],
      detail: {
       role: "Full-stack developer", timeline: "2026, ongoing",
@@ -124,14 +124,14 @@ const DATA = {
       nextLabel: "What’s next",
       decisions: "The catalog is moving from static JSON to a database-backed REST API, with an admin dashboard to create, edit and remove products and collections without touching code. After that: a wishlist and enquiries that persist, and forms that submit for real. For now, product data is static, the wishlist resets on reload, and forms confirm on the page without sending anywhere.",
       shots: [
-        {src: "assets/images/projects/camzon/home.png", caption: "CAMZON home page"},
-        {src: "assets/images/projects/camzon/Slice 2.jpg", caption: "CAMZON product catalog"}
+        {src: "assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
+        {src: "assets/images/projects/camzon/Slice 2.webp", caption: "CAMZON product catalog"}
       ]
      }},
     {slug: "gait-cognitive-detection", title: "Gait-Based Cognitive Impairment Detection System", date: "2026", kind: "Final-year project",
      text: "Detects signs of cognitive impairment from walking patterns, using an LSTM model fed by Arduino sensor data and presented through a React interface. First Place, Department Project Evaluation.",
      stack: "Python, Flask, LSTM, React, Arduino",
-     cover: {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page", square: true},
+     cover: {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page", portrait: true},
      links: [{label: "Frontend", href: "https://github.com/afrinz1/main-project---frontend"}, {label: "Backend", href: "https://github.com/afrinz1/main-project---backend"}],
      detail: {
       role: "Developer", timeline: "2026",
@@ -296,8 +296,8 @@ const Figure = (x, href) => {
   const o = typeof x === "string" ? {caption: x.replace(/ (screenshot|photo)$/i, "")} : x, c = o.caption || "";
   const image = o.src ? `<img src="${esc(o.src)}" alt="" loading="lazy">` : "<span>View</span>";
   const thumb = href
-    ? `<a class="thumb${o.square ? " square" : ""}" href="${esc(href)}" aria-label="Open project details">${image}</a>`
-    : `<button type="button" class="thumb${o.square ? " square" : ""}" data-src="${esc(o.src||"")}" data-cap="${esc(c)}" aria-label="View image${c ? ": "+esc(c) : ""}">${image}</button>`;
+    ? `<a class="thumb${o.portrait ? " portrait" : ""}" href="${esc(href)}" aria-label="Open project details">${image}</a>`
+    : `<button type="button" class="thumb${o.portrait ? " portrait" : ""}" data-src="${esc(o.src||"")}" data-cap="${esc(c)}" aria-label="View image${c ? ": "+esc(c) : ""}">${image}</button>`;
   return `<figure class="fig">${thumb}</figure>`;
 };
 const Entry = e => { const h = e.href || (e.slug ? "#project-"+e.slug : "");
