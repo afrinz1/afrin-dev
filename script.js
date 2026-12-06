@@ -180,7 +180,10 @@ const DATA = {
     {title: "Higher Secondary, Computer Science", where: "Christ Nagar Senior Secondary School", date: "", text: "Scored 90.4%."}
   ],
   achievements: [
-    {title: "First Place, Department Project Evaluation", where: "Marian Engineering College", date: "2026", text: "", image: ""},
+    {title: "First Place, Department Project Evaluation", where: "Marian Engineering College", date: "2026", text: "", images: [
+      {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page"},
+      {src: "assets/images/projects/gait-cognitive-detection/cognitive1.webp", caption: "Cognitive assessment result"}
+    ]},
     {title: "Shortlisted, Smart India Hackathon", where: "", date: "", text: "", images: [
       {src: "assets/images/sih2.webp", caption: "Smart India Hackathon — photo 1"},
       {src: "assets/images/sih3.webp", caption: "Smart India Hackathon — photo 2"},
@@ -289,18 +292,22 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const num = i => String(i+1).padStart(2,"0");
 const linkList = ls => ls && ls.length ? `<div class="links">${ls.map(l => `<a href="${esc(l.href)}" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : "";
 const Section = (s, i, body) => `<section id="${s.id}"><h2>${esc(s.label)}</h2>${body}</section>`;
-const Figure = x => {
+const Figure = (x, href) => {
   const o = typeof x === "string" ? {caption: x.replace(/ (screenshot|photo)$/i, "")} : x, c = o.caption || "";
-  return `<figure class="fig"><button type="button" class="thumb${o.square ? " square" : ""}" data-src="${esc(o.src||"")}" data-cap="${esc(c)}" aria-label="View image${c ? ": "+esc(c) : ""}">${o.src ? `<img src="${esc(o.src)}" alt="" loading="lazy">` : "<span>View</span>"}</button></figure>`;
+  const image = o.src ? `<img src="${esc(o.src)}" alt="" loading="lazy">` : "<span>View</span>";
+  const thumb = href
+    ? `<a class="thumb${o.square ? " square" : ""}" href="${esc(href)}" aria-label="Open project details">${image}</a>`
+    : `<button type="button" class="thumb${o.square ? " square" : ""}" data-src="${esc(o.src||"")}" data-cap="${esc(c)}" aria-label="View image${c ? ": "+esc(c) : ""}">${image}</button>`;
+  return `<figure class="fig">${thumb}</figure>`;
 };
 const Entry = e => { const h = e.href || (e.slug ? "#project-"+e.slug : "");
   return `<article class="entry"><div class="when">${esc(e.date||"")}</div><div>
   <h3>${h?`<a href="${h}" style="text-decoration:none">${esc(e.title)}</a>`:esc(e.title)}</h3>
   ${e.where?`<div class="meta">${esc(e.where)}</div>`:""}${e.kind?`<div class="meta">${esc(e.kind)}</div>`:""}
-  ${e.text?`<p>${esc(e.text)}</p>`:""}${e.stack?`<p class="tags">${esc(e.stack)}</p>`:""}
+  ${e.text?`<p>${e.stack && h?`<a class="entry-description" href="${esc(h)}">${esc(e.text)}</a>`:esc(e.text)}</p>`:""}${e.stack?`<p class="tags">${esc(e.stack)}</p>`:""}
   ${h?linkList([{label:e.cta||"Read the full story",href:h}].concat(e.links||[])):""}</div>
-  ${e.stack ? Figure(e.cover || {caption:""}) : ""}
-  ${e.images && e.images.length ? `<div class="entry-images">${e.images.map(Figure).join("")}</div>` : ""}
+  ${e.stack ? Figure(e.cover || {caption:""}, h) : ""}
+  ${e.images && e.images.length ? `<div class="entry-images">${e.images.map(image => Figure(image)).join("")}</div>` : ""}
   ${e.image ? Figure({src: e.image, caption: "Proof"}) : ""}</article>`; };
 const PostItem = p => `<article class="post"><h3><a href="#post-${p.slug}" style="text-decoration:none">${esc(p.title)}</a></h3><span class="meta">${esc(p.date)}</span><p>${esc(p.summary)}</p></article>`;
 const rich = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" rel="noopener">${u}</a>`);
@@ -326,7 +333,7 @@ function projectView(p){
     {id:"features",label:"What it does",b:`<ul class="flist">${d.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`},
     {id:"build",label:"How it’s built",b:d.build.map(bracket).join("")},
     {id:"decisions",label:d.nextLabel||"Decisions and lessons",b:bracket(d.decisions)},
-    {id:"screens",label:"Screenshots",b:d.shots.map(Figure).join("")}
+    {id:"screens",label:"Screenshots",b:d.shots.map(image => Figure(image)).join("")}
   ];
   const head = `<a class="back" href="#projects">Back to projects</a><h1 class="ptitle">${esc(p.title)}</h1>${linkList(p.links)}
     <dl class="facts"><dt>Type</dt><dd>${esc(p.kind)}</dd><dt>Role</dt><dd>${esc(d.role)}</dd><dt>Timeline</dt><dd>${esc(p.date)}</dd><dt>Stack</dt><dd>${esc(p.stack)}</dd></dl>`;
@@ -449,7 +456,7 @@ function lbShow(i){
   lbNav.hidden = grp.length < 2;
 }
 function lbOpen(btn){
-  opener = btn; grp = [...btn.closest(".prose, .entry").querySelectorAll(".thumb")]; lbShow(grp.indexOf(btn));
+  opener = btn; grp = [...btn.closest(".prose, .entry").querySelectorAll("button.thumb")]; lbShow(grp.indexOf(btn));
   lb.hidden = false; requestAnimationFrame(() => lb.classList.add("open"));
   document.documentElement.classList.add("lbo"); lb.querySelector(".lb-x").focus();
 }
@@ -458,7 +465,7 @@ function lbClose(){
   setTimeout(() => { lb.hidden = true; }, 250); if(opener) opener.focus();
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest(".thumb"); if(t){ lbOpen(t); return; }
+  const t = e.target.closest("button.thumb"); if(t){ lbOpen(t); return; }
   if(lb.hidden) return;
   if(e.target.closest(".lb-prev")) lbShow(gi-1);
   else if(e.target.closest(".lb-next")) lbShow(gi+1);

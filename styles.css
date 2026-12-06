@@ -54,6 +54,8 @@ section>h2{font-size:13px;letter-spacing:0;color:var(--mute);margin-bottom:28px}
 .entry .when{font-size:13px;color:var(--mute);padding-top:5px}
 .entry h3{font-size:22px}
 .entry p{margin:6px 0 0}
+#projects .entry-description{color:inherit;text-decoration:none}
+#projects .entry-description:hover{text-decoration:underline;text-decoration-color:var(--line)}
 .tags{margin:10px 0 0;font-size:13px;color:var(--mute)}
 .shot{margin-top:14px;aspect-ratio:16/8;border:1px dashed var(--line);background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:13px}
 .links{margin-top:10px;font-size:13px;display:flex;gap:16px}
@@ -88,11 +90,14 @@ section+section{border-top:1px dotted var(--mute);padding-top:48px}
 .entry-images{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .entry-images .fig{width:100%;margin:0}
 .entry-images .thumb{width:100%;aspect-ratio:16/10}
+#screens .prose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#screens .prose .fig{display:block;width:100%;margin:0}
+#screens .prose .thumb{width:100%;aspect-ratio:16/10}
 #projects .entry>.fig,#achievements .entry>.fig{width:min(420px,100%)}
 #projects .entry>.thumb,#achievements .entry>.thumb,
 #projects .entry>.fig .thumb,#achievements .entry>.fig .thumb{width:100%;aspect-ratio:16/9}
 #projects .entry>.fig .thumb.square{aspect-ratio:1/1}
-.thumb{position:relative;display:grid;place-items:center;width:176px;aspect-ratio:16/10;padding:0;border:0;border-radius:3px;background:var(--soft);color:var(--mute);font:italic 15px var(--ital);letter-spacing:0;cursor:pointer;overflow:hidden;transition:opacity .2s}
+.thumb{position:relative;display:grid;place-items:center;width:176px;aspect-ratio:16/10;padding:0;border:0;border-radius:3px;background:var(--soft);color:var(--mute);font:italic 15px var(--ital);letter-spacing:0;text-decoration:none;cursor:pointer;overflow:hidden;transition:opacity .2s}
 .thumb:hover{opacity:.8}
 .thumb img{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
 #projects .thumb img,#achievements .thumb img{filter:grayscale(1);transition:filter .35s ease}
@@ -140,6 +145,7 @@ html.lbo{overflow:hidden}
 }
 @media (max-width:560px){
  .entry{grid-template-columns:1fr}.entry .when{padding:0}.entry>.fig,.entry>.entry-images{grid-column:1}
+ #screens .prose{grid-template-columns:1fr}
  .lead{font-size:26px}.ptitle{font-size:26px}
  .contact{grid-template-columns:1fr}
  .facts,.sk{grid-template-columns:76px 1fr;gap:6px 14px}
@@ -147,7 +153,8 @@ html.lbo{overflow:hidden}
 @media (prefers-reduced-motion:reduce){main,html{scroll-behavior:auto}}
 .meta{font-style:italic}
 .title,.bio,.now p,.post p,.meta,.todo,.loader em{font-family:var(--ital);font-style:italic;letter-spacing:0}
-.title,.now p,.post p,.todo{font-size:17px}
+.title,.post p,.todo{font-size:17px}
+.now p{font-size:14px}
 .bio,.meta{font-size:15px}
 .loader em{font-size:16px}
 .back{font-size:13px;display:inline-block;margin-bottom:28px;color:var(--mute)}
