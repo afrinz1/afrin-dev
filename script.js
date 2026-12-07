@@ -1,9 +1,9 @@
 
 /* ---------- Content: edit or add items here; every page renders from this ---------- */
 const DATA = {
-  now: "Building backend-focused projects with Django and React, exploring open-source contributions, and improving problem-solving skills through DSA.",
+  now: "Exploring backend systems, full-stack development, and open-source software.",
   quickLinks: [
-    {label: "Résumé", href: "https://drive.google.com/drive/folders/1lyIEV7AVXEarZz4Kg4yjfuOGYn9NArdp"}, {label: "GitHub", href: "https://github.com/afrinz1"},
+    {label: "Résumé", href: "assets/Afrin-Resume.pdf"}, {label: "GitHub", href: "https://github.com/afrinz1"},
     {label: "LinkedIn", href: "https://www.linkedin.com/in/afrinzero1/"}, {label: "Email", href: "mailto:afrinz2004@gmail.com"}
   ],
   intro: {
@@ -289,24 +289,34 @@ const DATA = {
      }}
   ],
   experience: [
-    {slug: "luminar", title: "Full-Stack Development Intern", where: "Luminar", date: "2026", text: "",
+    {slug: "luminar", title: "Full-Stack Development Intern", where: "Luminar", date: "2026",
+     text: "Built an end-to-end product management app with Django and React, with JWT-secured REST APIs and database-backed models.",
      detail: {
       role: "Full-Stack Development Intern", company: "Luminar", timeline: "2026",
-      overview: ["[Add: what Luminar is and what the internship covered.]"],
-      work: ["[Add: the features or modules you built.]", "[Add: the technologies you used day to day.]"],
-      tools: "[Add: the stack and tools you worked with.]",
-      takeaways: "[Add: what you learned and what you are proud of.]"
+      overview: [
+        "During my 2026 internship at Luminar, I worked on a full-stack product management application, built with Django on the back end and React on the front.",
+        "The work ran the whole stack — database models, REST API endpoints and a responsive interface on top."],
+      work: [
+        "Built an end-to-end product management application with Django and React, covering database models, REST API endpoints and responsive user interfaces.",
+        "Secured the REST APIs, built with Django REST Framework, using JWT authentication, and restricted protected routes to authorised users.",
+        "Modelled relational data with entity-relationship schemas and the Django ORM, and managed client-side state in React."],
+      tools: "Django, Django REST Framework, JWT authentication, the Django ORM and React.",
+      takeaways: "This is where the pieces fitted together for me: defining the models, serving them through an authenticated API, then shaping the interface on top — rather than treating each as a separate job."
      }},
     {slug: "lucana-camzon", title: "Web Developer", where: "Lucana & Camzon", date: "2026",
      text: "Independently developed two Django e-commerce websites with 500+ products combined.",
      detail: {
       role: "Web Developer", company: "Lucana & Camzon", timeline: "2026",
-      overview: ["I independently developed two Django e-commerce websites, one for Lucana and one for Camzon, with 500+ products between them.",
-                 "[Add: what each business sells and who the sites are for.]"],
-      work: ["Built two e-commerce websites with Django.", "Managed a catalogue of 500+ products across both sites.", "Worked on both sites independently.",
-             "[Add: payments, admin tools, deployment or anything else you handled.]"],
-      tools: "[Add: the stack beyond Django, such as the database, front end and hosting.]",
-      takeaways: "[Add: what you learned from running two shops on your own.]"
+      overview: [
+        "I independently developed two Django e-commerce websites, one for Lucana and one for Camzon, with 500+ products between them — 300+ on Camzon and 200+ on Lucana.",
+        "Both are product catalogues, and the work covered more than the pages — structured data to help them show up in search, and image storage and delivery."],
+      work: [
+        "Developed two e-commerce websites with Django.",
+        "Implemented product catalog functionality for 500+ products combined — 300+ on Camzon and 200+ on Lucana.",
+        "Added JSON-LD structured data for SEO.",
+        "Integrated Cloudinary for optimised product image storage and delivery."],
+      tools: "Django, JSON-LD structured data and Cloudinary for image storage and delivery.",
+      takeaways: "Building both sites on my own meant owning the catalogues and the details that keep them findable — structured data and images — not just the pages."
      }}
   ],
   education: [
@@ -324,7 +334,7 @@ const DATA = {
       {src: "assets/images/sih4.webp", caption: "Smart India Hackathon — photo 3"}
     ]}
   ],
-  journal: [
+  blog: [
     {slug: "migrations-headache", title: "Migrations are a headache", date: "Dec 2026",
      summary: "Starting over with a custom user model, and why the second attempt went smoothly.",
      body: ["Migrations are a headache.",
@@ -418,7 +428,7 @@ const DATA = {
 const SECTIONS = [
   {id: "introduction", label: "Introduction"}, {id: "projects", label: "Selected projects"},
   {id: "experience", label: "Experience"}, {id: "education", label: "Education"},
-  {id: "achievements", label: "Achievements"}, {id: "journal-latest", label: "Journal"}
+  {id: "achievements", label: "Achievements"}, {id: "blog-latest", label: "Blog"}
 ];
 
 /* ---------- Components ---------- */
@@ -443,7 +453,7 @@ const Entry = e => { const h = e.href || (e.slug ? "#project-"+e.slug : "");
   ${e.stack ? Figure(e.cover || {caption:""}, h) : ""}
   ${e.images && e.images.length ? `<div class="entry-images">${e.images.map(image => Figure(image)).join("")}</div>` : ""}
   ${e.image ? Figure({src: e.image, caption: "Proof"}) : ""}</article>`; };
-const PostItem = p => `<article class="post"><h3><a href="#post-${p.slug}" style="text-decoration:none">${esc(p.title)}</a></h3><span class="meta">${esc(p.date)}</span><p>${esc(p.summary)}</p></article>`;
+const PostItem = p => `<article class="post"><span class="when">${esc(p.date)}</span><div><h3><a href="#post-${p.slug}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div></article>`;
 const rich = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" rel="noopener">${u}</a>`);
 const bracket = s => s.startsWith("[") ? `<p class="todo">${esc(s)}</p>` : `<p>${esc(s)}</p>`;
 const flist = a => `<ul class="flist">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -463,10 +473,10 @@ function homeView(){
     experience: DATA.experience.map(x => Entry({...x, href: "#experience-"+x.slug, cta: "Read more"})).join(""),
     education: DATA.education.map(Entry).join(""),
     achievements: DATA.achievements.map(Entry).join(""),
-    "journal-latest": DATA.journal.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="#journal">Read the whole journal</a></p>`
+    "blog-latest": DATA.blog.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="#blog">Read the blog</a></p>`
   };
   return {title: "Afrin S. — Full-Stack Developer", html: SECTIONS.map((s,i)=>Section(s,i,b[s.id])).join(""),
-    nav: SECTIONS.map(s => s.id==="journal-latest" ? {label:"Journal", href:"#journal"} : {label:s.label, scroll:s.id})};
+    nav: SECTIONS.map(s => s.id==="blog-latest" ? {label:"Blog", href:"#blog"} : {label:s.label, scroll:s.id})};
 }
 function projectView(p){
   const d = p.detail;
@@ -485,15 +495,15 @@ function projectView(p){
   return {title: p.title+" — Afrin S.", html: head + secs.map((s,i)=>Section(s,i,`<div class="prose">${s.b}</div>`)).join(""),
     nav: [{label:"All projects", href:"#projects"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
 }
-function journalView(){
-  return {title: "Journal — Afrin S.", html: `<a class="back" href="#introduction">Back to home</a>` +
-    Section({id:"entries",label:"Journal"},0,DATA.journal.map(PostItem).join("")),
-    nav: [{label:"Home", href:"#introduction"}, {label:"All entries", href:"#journal"}].concat(DATA.journal.map(p=>({label:p.title, href:"#post-"+p.slug})))};
+function blogView(){
+  return {title: "Blog — Afrin S.", html: `<a class="back" href="#introduction">Back to home</a>` +
+    Section({id:"entries",label:"Blog"},0,DATA.blog.map(PostItem).join("")),
+    nav: [{label:"Home", href:"#introduction"}, {label:"All posts", href:"#blog"}].concat(DATA.blog.map(p=>({label:p.title, href:"#post-"+p.slug})))};
 }
 function postView(p){
-  return {title: p.title+" — Afrin S.", html: `<a class="back" href="#journal">Back to journal</a><h1 class="ptitle">${esc(p.title)}</h1>
+  return {title: p.title+" — Afrin S.", html: `<a class="back" href="#blog">Back to blog</a><h1 class="ptitle">${esc(p.title)}</h1>
     <p class="meta" style="margin:8px 0 32px">${esc(p.date)}</p><div class="prose">${p.body.map(t=>t.startsWith("• ")?`<p class="bl">${rich(t.slice(2))}</p>`:`<p>${rich(t)}</p>`).join("")}</div>`,
-    nav: [{label:"Home", href:"#introduction"}, {label:"All entries", href:"#journal"}].concat(DATA.journal.map(x=>({label:x.title, href:"#post-"+x.slug})))};
+    nav: [{label:"Home", href:"#introduction"}, {label:"All posts", href:"#blog"}].concat(DATA.blog.map(x=>({label:x.title, href:"#post-"+x.slug})))};
 }
 
 function experienceView(x){
@@ -555,11 +565,11 @@ function draw(v){
 }
 function route(){
   const h = location.hash.slice(1);
-  const p = DATA.projects.find(x => "project-"+x.slug===h), po = DATA.journal.find(x => "post-"+x.slug===h), ex = DATA.experience.find(x => "experience-"+x.slug===h);
-  const key = p||po||ex ? h : h==="journal" ? "journal" : "home";
+  const p = DATA.projects.find(x => "project-"+x.slug===h), po = DATA.blog.find(x => "post-"+x.slug===h), ex = DATA.experience.find(x => "experience-"+x.slug===h);
+  const key = p||po||ex ? h : h==="blog" ? "blog" : "home";
   if(key!==current){
     current = key;
-    draw(p ? projectView(p) : po ? postView(po) : ex ? experienceView(ex) : key==="journal" ? journalView() : homeView());
+    draw(p ? projectView(p) : po ? postView(po) : ex ? experienceView(ex) : key==="blog" ? blogView() : homeView());
     ss.on = false; ss.y = ss.t = 0; scroller.scrollTo({top:0,behavior:"instant"}); window.scrollTo(0,0);
     navEl.querySelectorAll("a:not([data-scroll])").forEach(a => a.setAttribute("aria-current", a.getAttribute("href")==="#"+h ? "true":"false"));
   }
@@ -573,7 +583,10 @@ navEl.addEventListener("click", e => {
 });
 addEventListener("hashchange", route);
 document.getElementById("now").textContent = DATA.now;
-document.getElementById("qlinks").innerHTML = DATA.quickLinks.map(l=>`<a href="${esc(l.href)}" rel="noopener">${esc(l.label)}</a>`).join("");
+document.getElementById("qlinks").innerHTML = DATA.quickLinks.map(l=>{
+  const ext = /^https?:/i.test(l.href) || /\.pdf$/i.test(l.href);
+  return `<a href="${esc(l.href)}"${ext?' target="_blank" rel="noopener noreferrer"':' rel="noopener"'}>${esc(l.label)}</a>`;
+}).join("");
 document.getElementById("theme").addEventListener("click", () => {
   const r = document.documentElement, dark = getComputedStyle(r).getPropertyValue("--bg").trim().toLowerCase()==="#1d1d1b";
   r.dataset.theme = dark ? "light" : "dark";
@@ -592,7 +605,7 @@ if(matchMedia("(pointer:fine)").matches){
   addEventListener("mousedown", () => c.classList.add("dn"));
   addEventListener("mouseup", () => c.classList.remove("dn"));
 }
-const lb = document.querySelector(".lb"), lbImg = lb.querySelector(".lb-img"), lbNav = lb.querySelector(".lb-nav");
+const appEl = document.querySelector(".app"), lb = document.querySelector(".lb"), lbImg = lb.querySelector(".lb-img"), lbNav = lb.querySelector(".lb-nav");
 let grp = [], gi = 0, opener = null;
 function lbShow(i){
   gi = (i + grp.length) % grp.length;
@@ -602,11 +615,11 @@ function lbShow(i){
 }
 function lbOpen(btn){
   opener = btn; grp = [...btn.closest(".prose, .entry").querySelectorAll("button.thumb")]; lbShow(grp.indexOf(btn));
-  lb.hidden = false; requestAnimationFrame(() => lb.classList.add("open"));
+  lb.hidden = false; appEl.inert = true; requestAnimationFrame(() => lb.classList.add("open"));
   document.documentElement.classList.add("lbo"); lb.querySelector(".lb-x").focus();
 }
 function lbClose(){
-  lb.classList.remove("open"); document.documentElement.classList.remove("lbo");
+  lb.classList.remove("open"); document.documentElement.classList.remove("lbo"); appEl.inert = false;
   setTimeout(() => { lb.hidden = true; }, 250); if(opener) opener.focus();
 }
 document.addEventListener("click", e => {

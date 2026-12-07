@@ -1,6 +1,6 @@
 # Afrin's Portfolio
 
-A personal portfolio website showcasing projects, experience, education, achievements, and journal entries.
+A personal portfolio website showcasing projects, experience, education, achievements, and blog entries.
 
 ## Project files
 
@@ -8,6 +8,9 @@ A personal portfolio website showcasing projects, experience, education, achieve
 - `styles.css` - layout, themes, and responsive styling
 - `script.js` - portfolio content and interactive behavior
 - `assets/images/` - profile, project, and achievement images
+- `assets/logo.png` - site icon (favicon)
+- `robots.txt` - search engine crawl rules
+- `sitemap.xml` - sitemap for search engines
 
 ## Run locally
 
