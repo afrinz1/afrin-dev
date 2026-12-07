@@ -29,22 +29,53 @@ const DATA = {
         "The data currently on the site is demo data. Real projects and studio content are coming soon."],
       features: [
         "Portfolio and project management, with categories and media.",
-        "Editor dashboard with role-based access control for admins and editors.",
-        "AI chatbot that answers questions about the studio’s work straight from the database. It uses Gemini, with rate limiting and caching, and stores chats for later.",
+        "Editor dashboard for admins and editors, with role-based access.",
+        "AI chatbot that answers questions about the studio’s work straight from the database.",
         "Public analytics page built from live database data, with no fake numbers.",
-        "Client inquiry flow with email notifications.",
-        "JWT authentication with rotating refresh tokens, plus CSRF protection.",
-        "Versioned API (v1), so a future v2 won’t break v1."],
+        "Client inquiry flow with email notifications."],
       build: [
         "Front end: React, TypeScript, Vite and Tailwind, deployed on Vercel.",
         "Back end: Django and DRF with PostgreSQL, deployed on Railway.",
-        "Six models cover projects, studio details, inquiries, the AI assistant, Instagram analytics and authentication."],
-      decisions: "Things that broke along the way: I deleted the wrong migration and thought the database was gone. I forgot the Gemini API key in the deployed environment, and the AI simply stopped answering. I also hit a CSRF bug with editor authentication, which is now fixed. An Instagram analytics model is still unused, because Instagram’s API needs business verification. The biggest lesson: it’s not the models, it’s making them talk to each other. Next up: user dashboards, the Instagram integration, and the streaming chat I deleted.",
+        "Six models cover projects, studio details, inquiries, the AI assistant, Instagram analytics and authentication.",
+        "Most of the work sits in the backend, so a few specifics are worth spelling out:"],
+      backend: [
+        "JWT authentication with short-lived access tokens.",
+        "Refresh-token rotation and blacklisting, so a used token can’t be replayed.",
+        "Refresh tokens are sent as HttpOnly cookies, out of reach of JavaScript.",
+        "CSRF double-submit protection on state-changing requests.",
+        "Role-based access control keeps admin and editor permissions separate.",
+        "A versioned REST API (v1), so a future v2 won’t break v1.",
+        "The Gemini chatbot reads its answers from the database, with rate limiting and caching.",
+        "Chat sessions are stored, so conversations can be revisited."],
+      architecture: {
+        note: "The frontend calls the backend over a versioned REST API. The backend owns the database and reaches out to Gemini and Resend. Vercel serves the frontend; Railway runs the API and PostgreSQL.",
+        layers: [
+          {name: "React + TypeScript", role: "Public portfolio and editor dashboard"},
+          {name: "Django REST Framework", role: "Business logic, authentication and API endpoints"},
+          {name: "PostgreSQL", role: "Application data and relationships"},
+          {name: "Gemini", role: "AI chatbot responses"},
+          {name: "Resend", role: "Email notifications"},
+          {name: "Railway", role: "Backend and database deployment"},
+          {name: "Vercel", role: "Frontend deployment"}]},
+      decisions: "Most of what broke was in the wiring, not the features themselves.",
+      lessons: {
+        resolved: [
+          "I deleted the wrong migration and briefly thought the database was gone; rebuilding the schema taught me to treat migrations as the source of truth.",
+          "Editor authentication failed over a CSRF mismatch. It’s fixed, and I finally understand why the token has to match on both ends.",
+          "The AI stopped answering in production because the Gemini API key was missing from the deployed environment; adding it on Railway fixed it."],
+        open: [
+          "Instagram analytics is modelled but unused, because Instagram’s API needs business verification the studio doesn’t have yet.",
+          "The editor dashboard is only partly built, so some management workflows still live outside it."]},
       shots: [
         {src: "assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
         {src: "assets/images/projects/hectic-lab/backend.webp", caption: "Hectic Lab backend"},
-        {src: "assets/images/projects/hectic-lab/editor.webp", caption: "Hectic Lab editor"}
-      ]
+        {src: "assets/images/projects/hectic-lab/editor.webp", caption: "Hectic Lab editor"},
+        {src: "assets/images/projects/hectic-lab/model.png", caption: "Hectic Lab data model"}
+      ],
+      next: [
+        "Finish the editor dashboard and the remaining management workflows.",
+        "Add the Instagram API integration once business verification is sorted.",
+        "Bring back streaming chat, which I removed along the way."]
      }},
     {slug: "amsham", title: "Amsham", date: "2026", kind: "Anonymous messaging app, a hobby project",
      text: "A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.",
@@ -54,17 +85,37 @@ const DATA = {
      detail: {
       role: "Designer and developer", timeline: "2026",
       overview: [
-        "Amsham is an anonymous messaging app. It’s a small standalone hobby project, unrelated to Hectic Lab, that I designed, built and deployed myself.",
+        "Amsham is an anonymous messaging app: anyone can send a message, no name attached. It’s a small standalone hobby project, unrelated to Hectic Lab, that I designed, built and deployed on my own.",
+        "I built it from scratch as an exercise: the backend and database first, then the front end and the design, then getting it deployed.",
         "I named it Amsham for absolutely no reason."],
       features: [
         "Anonymous messages: anyone can send one.",
-        "UI and UX designed in Figma before any code.",
-        "A real backend with working API endpoints returning actual data."],
+        "A real backend, with API endpoints that return actual data.",
+        "Messages are kept in the database, not just in the browser."],
       build: [
-        "Front end: React and TypeScript, deployed on Vercel.",
-        "Back end: Django with PostgreSQL, deployed on Railway.",
-        "Design: Figma."],
+        "Back end first: the Django models and API endpoints that handle the messages.",
+        "Database: PostgreSQL, where the messages are stored.",
+        "Then the front end, with the UI and UX designed in Figma and built in React and TypeScript, calling the backend over its API.",
+        "Deployment: the front end on Vercel, the backend and database on Railway.",
+        "I built it back to front — the backend and database first, then the interface — so the API was already in place by the time I connected the two."],
+      architecture: {
+        note: "The React front end sends requests to Django’s API endpoints. Django reads and writes the messages in PostgreSQL. Vercel serves the front end; Railway runs the backend and the database.",
+        layers: [
+          {name: "React + TypeScript", role: "Message interface"},
+          {name: "Django", role: "API endpoints and message handling"},
+          {name: "PostgreSQL", role: "Message storage"},
+          {name: "Vercel", role: "Frontend deployment"},
+          {name: "Railway", role: "Backend and database deployment"},
+          {name: "Figma", role: "UI and UX design"}]},
       decisions: "Getting it deployed took way too many failed attempts, but a proper backend with proper endpoints came out of it.",
+      lessons: {
+        resolved: [
+          "Deploying was the hard part. The front end and the backend ship separately, and getting them to point at each other in production took more attempts than I’d like to admit.",
+          "I learned to keep settings like the API base URL out of the code, because the values that work locally aren’t the ones that work once it’s deployed.",
+          "It’s also where the full-stack picture clicked: the React app calls the API, the API talks to PostgreSQL, and each half has to be right for the whole thing to work."],
+        open: [
+          "The scope is deliberately small, and it isn’t built to scale.",
+          "There’s no grand plan for it — it does its one job, and that’s fine by me."]},
       shots: [
         {src: "assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
         {src: "assets/images/projects/amsham/backend.webp", caption: "Amsham backend"},
@@ -79,21 +130,51 @@ const DATA = {
      detail: {
       role: "Full-stack developer", timeline: "2026",
       overview: [
-        "Kudumbashri is a full-stack real-time chat application that lets users connect, message and share images instantly.",
+        "Kudumbashri is a full-stack real-time chat application. You sign in, pick someone from the contacts list and start talking; messages arrive instantly, images come along for the ride, and a green dot shows who’s around.",
         "Because apparently, we needed another way to avoid phone calls."],
       features: [
         "Real-time messaging with Socket.io.",
-        "JWT authentication, with the token kept in httpOnly cookies.",
+        "JWT authentication, with the token kept in an httpOnly cookie.",
         "Image sharing through Cloudinary.",
         "Live online and offline status for every user.",
         "30+ customizable themes, built with DaisyUI."],
       build: [
-        "Front end: React, Vite, Tailwind CSS and DaisyUI, with Zustand for state.",
-        "Back end: Node.js and Express, with MongoDB and Mongoose.",
-        "Real time: Socket.io.",
+        "Front end: React with Vite, Tailwind CSS and DaisyUI, and Zustand for state.",
+        "Back end: Node.js and Express, with MongoDB and Mongoose behind it.",
+        "Real time: Socket.io, used for both messaging and presence.",
         "Services: Cloudinary for images and MongoDB Atlas for the database.",
-        "Deployment: Render’s free tier. To stop the free server from sleeping, UptimeRobot pings it every 15 minutes."],
-      decisions: "[Add: the bugs you fixed along the way, and what each one taught you.]",
+        "Deployment: one Render web service. To stop the free tier from falling asleep, UptimeRobot pings it every 15 minutes.",
+        "A few of the moving parts are worth spelling out:"],
+      backend: [
+        "Socket.io keeps a userId → socket id map on the server, so a new message is pushed straight to the receiver’s socket instead of being polled for.",
+        "Presence rides on the same connection: when a socket connects or disconnects, the server re-broadcasts the list of online user ids.",
+        "Auth is a JWT signed on login and stored in an httpOnly cookie, so the token never lives in JavaScript; a protect middleware checks it on every private route.",
+        "Zustand splits client state into three small stores — auth, chat and theme — so the logged-in user, the socket and the open conversation are shared without prop drilling.",
+        "Images go up to Cloudinary, and only the returned secure URL is saved on the message, which keeps the database small.",
+        "Mongoose does the modelling: a User and a Message, with each message referencing its sender and receiver by id.",
+        "Theming is a single data-theme value on the app, so switching between the 32 DaisyUI themes re-skins everything at once, and the choice is saved to localStorage."],
+      architecture: {
+        note: "The React app talks to the Express API over REST for auth, contacts and sending messages, and keeps one Socket.io connection open for anything real-time. Express reads and writes through Mongoose to MongoDB, and passes images to Cloudinary, storing only the URL it hands back. In development the two halves run on separate ports; in production the same Express server also serves the built front end, so it’s a single origin.",
+        layers: [
+          {name: "React + Vite", role: "Frontend application"},
+          {name: "Tailwind CSS + DaisyUI", role: "Styling and component system"},
+          {name: "Zustand", role: "Frontend state management"},
+          {name: "Node.js + Express", role: "Backend and API endpoints"},
+          {name: "MongoDB + Mongoose", role: "Database and data modelling"},
+          {name: "Socket.io", role: "Real-time messaging and presence"},
+          {name: "JWT + httpOnly cookie", role: "Authentication"},
+          {name: "Cloudinary", role: "Image uploads and storage"},
+          {name: "Render", role: "Application deployment"},
+          {name: "UptimeRobot", role: "Periodic pings to keep the free tier awake"}]},
+      decisions: "Most of the hard parts were in the wiring: getting the auth cookie to travel, keeping the message list in sync from two directions, and shipping images without tripping the request size limit.",
+      lessons: {
+        resolved: [
+          "The contacts list came back empty because the controller was imported under the wrong name — getUsersidebar instead of getUsersForSidebar. The fix is a one-word rename, and the corrected line is still marked in the code; the lesson was to read the import before blaming the controller.",
+          "Auth lives in an httpOnly cookie, and a cookie only travels when both ends agree to it: the axios client sets withCredentials and the server has to allow credentials in CORS. Get one wrong and login looks successful while everything after it is quietly unauthenticated.",
+          "Images are read in the browser as a base64 string and posted through the JSON API, which is why the server’s request limit is raised to 10 MB. It works, but a large photo makes the upload slow — sending the file straight to Cloudinary would be kinder."],
+        open: [
+          "Online status is kept in an in-memory map, so it resets whenever the server restarts — and on Render’s free tier, it does sleep.",
+          "The socket identifies a user with a plain userId query parameter rather than the auth token, which is simple but not something I’d leave as-is on a real app."]},
       shots: [
         {src: "assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"}
       ]
@@ -106,8 +187,8 @@ const DATA = {
      detail: {
       role: "Full-stack developer", timeline: "2026, ongoing",
       overview: [
-        "A responsive React single-page site for CAMZON, a premium bathware brand. It presents the brand story and a filterable catalog of 331 products across 26 collections, covering faucets, shower systems, sanitaryware and accessories.",
-        "Still under development: the front end is delivered, and I’m adding a backend API and an admin dashboard."],
+        "CAMZON is a premium bathware brand, and this is its product site: a responsive React single-page app built around a catalog of 331 products across 26 collections, covering faucets, shower systems, sanitaryware and accessories. Past the catalog it carries the brand story, featured products, showroom details and an enquiry flow.",
+        "It’s still in development. The front end is built and in use; a backend API and an admin dashboard are next. For now the product data is static, the wishlist resets on reload, and the forms confirm on the page without sending anywhere."],
       features: [
         "Home page with a full-bleed hero, a category ticker, a draggable featured-products carousel, testimonials, and a contact section with a showroom map.",
         "Catalog with a grouped sidebar (7 groups, 26 collections, live product counts), search, filters, sorting and breadcrumbs.",
@@ -121,33 +202,86 @@ const DATA = {
         "Navigation: a state-driven page system (home, catalog, product) with back navigation and scroll restoration, and no routing library.",
         "Interactions built from scratch: a drag-to-scroll carousel, touch-swipe galleries and animated expanding panels.",
         "SEO: meta and Open Graph tags, JSON-LD schema, robots.txt and a sitemap."],
-      nextLabel: "What’s next",
-      decisions: "The catalog is moving from static JSON to a database-backed REST API, with an admin dashboard to create, edit and remove products and collections without touching code. After that: a wishlist and enquiries that persist, and forms that submit for real. For now, product data is static, the wishlist resets on reload, and forms confirm on the page without sending anywhere.",
+      architecture: {
+        note: "The front end is one React app. Collection JSON files are bundled at build time and normalised into a single typed dataset, which drives the catalog, the product pages and navigation. There is no backend yet.",
+        layers: [
+          {name: "React 19 + TypeScript", role: "Application and product views"},
+          {name: "Vite", role: "Development server and build tooling"},
+          {name: "Tailwind CSS v4", role: "Styling"},
+          {name: "Framer Motion", role: "Animation and transitions"},
+          {name: "Collection JSON", role: "Product data bundled at build time"},
+          {name: "Typed dataset", role: "Normalised, de-duplicated product model"},
+          {name: "State-driven navigation", role: "Home, catalog and product views"},
+          {name: "Custom interactions", role: "Drag-to-scroll carousel, swipe galleries and expanding panels"}]},
+      decisionsLabel: "Engineering decisions",
+      decisions: [
+        "331 products across 26 collections is far too much to hand-write, so every page is generated from the dataset instead of being hard-coded.",
+        "The collection files overlap. Rather than quietly drop the repeats, the data is normalised into one typed model and duplicate ids are renamed on the way in, so nothing disappears from the catalog without warning.",
+        "Category groups, collection counts and the sidebar are derived from that same dataset, so a new collection file updates the navigation and the counts on its own.",
+        "Search, filters, sorting and breadcrumbs all read from the one in-memory dataset, which keeps a filtered view consistent with the counts showing beside it.",
+        "The product galleries and the featured carousel are hand-built — drag-to-scroll, touch swipe, expanding panels — because the motions were specific enough that a ready-made carousel would have fought them.",
+        "Navigation and scroll restoration are state-driven, so there’s no routing library to wire up or keep in sync.",
+        "SEO is handled per product, with meta tags, Open Graph and JSON-LD backed by robots.txt and a sitemap — a catalog this size only pays off if search engines can actually read it."],
+      next: {
+        "Completed": [
+          "The React front end.",
+          "The product catalog and collection browsing.",
+          "Product detail pages.",
+          "Search, filters and sorting.",
+          "Responsive navigation.",
+          "SEO, through meta tags, Open Graph, JSON-LD, robots.txt and a sitemap."],
+        "Planned / in development": [
+          "A database-backed REST API, moving the catalog off static JSON.",
+          "An admin dashboard for creating and editing products and collections without touching code.",
+          "A wishlist that persists between visits.",
+          "Enquiry and order forms that submit to the backend."]},
       shots: [
         {src: "assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
         {src: "assets/images/projects/camzon/Slice 2.webp", caption: "CAMZON product catalog"}
       ]
      }},
     {slug: "gait-cognitive-detection", title: "Gait-Based Cognitive Impairment Detection System", date: "2026", kind: "Final-year project",
-     text: "Detects signs of cognitive impairment from walking patterns, using an LSTM model fed by Arduino sensor data and presented through a React interface. First Place, Department Project Evaluation.",
-     stack: "Python, Flask, LSTM, React, Arduino",
+     text: "An experimental system that explores whether walking patterns can indicate cognitive decline, using an LSTM model fed by Arduino sensor data and shown through a React dashboard. First Place, Department Project Evaluation.",
+     stack: "Python, LSTM, React, Arduino",
      cover: {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page", portrait: true},
-     links: [{label: "Frontend", href: "https://github.com/afrinz1/main-project---frontend"}, {label: "Backend", href: "https://github.com/afrinz1/main-project---backend"}],
+     links: [{label: "Frontend", href: "https://github.com/afrinz1/cognitive_impairment_identification"}, {label: "Backend", href: "https://github.com/afrinz1/main-project---backend"}, {label: "Conference paper", href: "https://drive.google.com/file/d/1BadyuQJxs-UFhWKdyPmMCEaXsFk3D8Se/view?usp=sharing"}],
      detail: {
       role: "Developer", timeline: "2026",
       overview: [
-        "This project looks at how a person walks to detect signs of cognitive impairment. Walking is a sequence over time, which is why an LSTM model suits it.",
-        "It won First Place at the Department Project Evaluation."],
+        "This project explores whether the way someone walks can hint at cognitive decline. Gait is a sequence over time — steps, swings and stance phases — so the readings are treated as time-series data, which is the kind of pattern an LSTM is built for.",
+        "It’s an experimental system, not a clinical tool: it predicts an MMSE-style score from gait features and sorts it into a rough cognitive band. It took First Place at the Department Project Evaluation."],
       features: [
-        "Sensor data: an Arduino-based setup captures movement while a person walks.",
-        "Model: a Python LSTM model learns patterns in that sequence of readings.",
-        "Service: a Flask API passes data to the model and returns a result.",
-        "Interface: a React app presents the result."],
+        "Hardware: an Arduino with sensors on each foot captures movement while a person walks.",
+        "Data collection: a Python script logs the sensor stream over serial into a CSV.",
+        "Model: a Keras LSTM reads a sequence of gait features and predicts an MMSE-style score.",
+        "Pipeline: Python extracts the gait features and runs the model, writing the result out as CSV and a text report.",
+        "Interface: a React dashboard reads those files and presents the score, a risk band and gait charts."],
       build: [
-        "Hardware: Arduino and sensors for data capture.",
-        "Machine learning: Python, with an LSTM network for sequence classification.",
-        "Web: Flask on the server and React on the client."],
-      decisions: "[Add: how you collected data, how you measured accuracy, and what limits the system has.]",
+        "Hardware: an Arduino and foot-mounted sensors, sending a timestamp, left and right Y-axis angular velocity (deg/s) and a per-foot contact flag over serial.",
+        "Machine learning: Python with Keras — an LSTM that takes a sequence of gait features and predicts a score between 0 and 30.",
+        "Data handling: pandas and NumPy extract the features and run the prediction, as scripts rather than a running service.",
+        "Web: a React 19 dashboard on Vite with Tailwind and Recharts, reading the result files and rendering the charts."],
+      architecture: {
+        note: "Sensor data leaves the Arduino over a serial connection and goes into Python, which turns it into gait features and runs the LSTM. The prediction is written out as CSV and a text report, and the React dashboard reads those files to show the result. There’s no live API in the current build — the two halves are connected by the files the pipeline produces.",
+        layers: [
+          {name: "Arduino + foot sensors", role: "Capture Y-axis angular velocity and a per-foot contact flag"},
+          {name: "Python", role: "Reads the serial stream and extracts gait features"},
+          {name: "LSTM (Keras)", role: "Predicts an MMSE-style score from the feature sequence"},
+          {name: "Result files", role: "prediction and feature CSVs, plus a text report"},
+          {name: "React (Vite) dashboard", role: "Reads the result files and presents the score and charts"}]},
+      decisions: {
+        "Data collection": [
+          "The hardware is an Arduino with foot-mounted sensors reporting Y-axis angular velocity (degrees per second) for each foot, plus a timestamp. A threshold on that signal marks each foot as in contact or in swing, and that flag is what the rest of the pipeline works from.",
+          "A Python script reads the Arduino over serial (115200 baud) and writes the raw readings straight to a CSV. Feature extraction then keys off the flag transitions — active to rest is a heel strike, rest to active is a toe off — and derives step, stride, stance, swing, single-limb support and the two double-support phases, averaging left and right and keeping the last ten intervals.",
+          "The training data wasn’t recorded from people. It’s generated: 1000 samples built from reported gait-to-MMSE ranges, split evenly across Normal, MCI, Mild, Moderate and Severe."],
+        "Model evaluation": [
+          "The LSTM trains on 750 samples and is tested on a held-out 250, over 100 epochs.",
+          "It predicts a number, not a class, so the documented metrics are regression metrics: about 2.25 MMSE points mean absolute error and 2.85 RMSE on the test split. Each run also plots training and validation loss and a predictions-versus-actual scatter.",
+          "No classification accuracy, precision, recall or confusion matrix is reported, because the model isn’t a classifier. The only accuracy-style figure in the repo — an 85–95% range — is an expectation written into the synthetic data generator, not a measured result."],
+        "System limitations": [
+          "Because the training data is synthetic and built to match the literature’s correlations, a good test score mostly shows the model learned the generator, not that it would generalise to real people.",
+          "The dataset is small and balanced by construction, and the signal is thin — two gyroscope channels and a threshold flag, without an accelerometer or any clinical context beyond the MMSE mapping.",
+          "The prediction step doesn’t check its inputs. A saved run had every gait parameter come out as nan and still produced a score with a high confidence figure, because that confidence is a simple heuristic based on feature spread rather than a calibrated probability. Real-world validation — recording actual sessions and comparing against a clinician’s MMSE — is still to come."]},
       shots: [
         {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page"},
         {src: "assets/images/projects/gait-cognitive-detection/cognitive1.webp", caption: "Cognitive assessment result"}
@@ -312,6 +446,14 @@ const Entry = e => { const h = e.href || (e.slug ? "#project-"+e.slug : "");
 const PostItem = p => `<article class="post"><h3><a href="#post-${p.slug}" style="text-decoration:none">${esc(p.title)}</a></h3><span class="meta">${esc(p.date)}</span><p>${esc(p.summary)}</p></article>`;
 const rich = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" rel="noopener">${u}</a>`);
 const bracket = s => s.startsWith("[") ? `<p class="todo">${esc(s)}</p>` : `<p>${esc(s)}</p>`;
+const flist = a => `<ul class="flist">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+const groupList = o => Object.entries(o).map(([t,a]) => a && a.length ? `<p class="sub">${esc(t)}</p>${flist(a)}` : "").join("");
+const lessonsBlock = d => {
+  const head = d.decisions ? (Array.isArray(d.decisions) ? flist(d.decisions) : typeof d.decisions === "object" ? groupList(d.decisions) : bracket(d.decisions)) : "";
+  const g = (t,a) => a && a.length ? `<p class="sub">${esc(t)}</p>${flist(a)}` : "";
+  return head + (d.lessons ? g("What broke, and how it got fixed", d.lessons.resolved) + g("Still open", d.lessons.open) : "");
+};
+const archBlock = a => (a.note ? `<p>${esc(a.note)}</p>` : "") + `<ul class="arch">${(a.layers||[]).map(l=>`<li><b>${esc(l.name)}</b><span>${esc(l.role)}</span></li>`).join("")}</ul>`;
 
 function homeView(){
   const b = {
@@ -328,13 +470,16 @@ function homeView(){
 }
 function projectView(p){
   const d = p.detail;
+  const nextBody = d.next ? (Array.isArray(d.next) ? flist(d.next) : groupList(d.next)) : "";
   const secs = [
     {id:"overview",label:"Overview",b:d.overview.map(bracket).join("")},
-    {id:"features",label:"What it does",b:`<ul class="flist">${d.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`},
-    {id:"build",label:"How it’s built",b:d.build.map(bracket).join("")},
-    {id:"decisions",label:d.nextLabel||"Decisions and lessons",b:bracket(d.decisions)},
+    {id:"features",label:"What it does",b:flist(d.features)},
+    {id:"build",label:"How it’s built",b:d.build.map(bracket).join("") + (d.backend ? flist(d.backend) : "")},
+    d.architecture ? {id:"architecture",label:"Architecture",b:archBlock(d.architecture)} : null,
+    {id:"decisions",label:d.decisionsLabel||"Decisions and lessons",b:lessonsBlock(d)},
+    d.next ? {id:"next",label:"What’s next",b:nextBody} : null,
     {id:"screens",label:"Screenshots",b:d.shots.map(image => Figure(image)).join("")}
-  ];
+  ].filter(Boolean);
   const head = `<a class="back" href="#projects">Back to projects</a><h1 class="ptitle">${esc(p.title)}</h1>${linkList(p.links)}
     <dl class="facts"><dt>Type</dt><dd>${esc(p.kind)}</dd><dt>Role</dt><dd>${esc(d.role)}</dd><dt>Timeline</dt><dd>${esc(p.date)}</dd><dt>Stack</dt><dd>${esc(p.stack)}</dd></dl>`;
   return {title: p.title+" — Afrin S.", html: head + secs.map((s,i)=>Section(s,i,`<div class="prose">${s.b}</div>`)).join(""),
