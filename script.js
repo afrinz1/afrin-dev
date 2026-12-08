@@ -335,6 +335,16 @@ const DATA = {
     ]}
   ],
   blog: [
+    {slug: "it-doesnt-have-to-be-perfect", title: "It doesn’t have to be perfect", date: "Dec 2026",
+     summary: "Stopping the urge to perfect every little thing, and finally building a portfolio that feels like me.",
+     body: ["WHAT IF I CHANGE THE COLORS? WHAT IF I REDO THE LAYOUT? WHAT IF I START OVER? So many of these goddamn questions. And I had a few personal portfolios just sitting in the dust.",
+      "The funny thing about me? I always wanted to perfect everything. I’d spend ages tweaking, adjusting, and polishing things until I reached the final stage, looked at the result, and somehow thought, nah, this ain’t good enough.",
+      "Recently, I stopped giving in to that urge to perfect every little thing. And to my surprise, I ended up building WAY MORE than I ever did before.",
+      "This time, I decided to make something that genuinely felt like me. Something that gave more importance to my projects than just a colour palette or fancy animations.",
+      "Yes, visually, your portfolio should look good. But shouldn’t it also be unique to you? Something that reflects how you think, what you build, and the kind of work you care about?",
+      "For the first time, I feel like I’ve built a portfolio that genuinely represents me.",
+      "Just tweaking a few final things, and the website goes live TOMORROW!!",
+      "See y’all!!"]},
     {slug: "migrations-headache", title: "Migrations are a headache", date: "Dec 2026",
      summary: "Starting over with a custom user model, and why the second attempt went smoothly.",
      body: ["Migrations are a headache.",
