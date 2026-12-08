@@ -307,6 +307,7 @@ const DATA = {
      text: "Independently developed two Django e-commerce websites with 500+ products combined.",
      detail: {
       role: "Web Developer", company: "Lucana & Camzon", timeline: "2026",
+      links: [{label: "Camzon", href: "https://www.camzonlifestyle.com/"}, {label: "Lucana", href: "https://lucana-three.vercel.app/"}],
       overview: [
         "I independently developed two Django e-commerce websites, one for Lucana and one for Camzon, with 500+ products between them — 300+ on Camzon and 200+ on Lucana.",
         "Both are product catalogues, and the work covered more than the pages — structured data to help them show up in search, and image storage and delivery."],
@@ -444,7 +445,10 @@ const SECTIONS = [
 /* ---------- Components ---------- */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = i => String(i+1).padStart(2,"0");
-const linkList = ls => ls && ls.length ? `<div class="links">${ls.map(l => `<a href="${esc(l.href)}" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : "";
+const linkList = ls => ls && ls.length ? `<div class="links">${ls.map(l => {
+  const ext = /^https?:/i.test(l.href);
+  return `<a href="${esc(l.href)}"${ext?' target="_blank" rel="noopener noreferrer"':' rel="noopener"'}>${esc(l.label)}</a>`;
+}).join("")}</div>` : "";
 const Section = (s, i, body) => `<section id="${s.id}"><h2>${esc(s.label)}</h2>${body}</section>`;
 const Figure = (x, href) => {
   const o = typeof x === "string" ? {caption: x.replace(/ (screenshot|photo)$/i, "")} : x, c = o.caption || "";
@@ -533,7 +537,7 @@ function experienceView(x){
     {id:"tools",label:"Tools",b:bracket(d.tools)},
     {id:"takeaways",label:"Takeaways",b:bracket(d.takeaways)}
   ];
-  const head = `<a class="back" href="/#experience">Back to experience</a><h1 class="ptitle">${esc(x.title)}</h1>
+  const head = `<a class="back" href="/#experience">Back to experience</a><h1 class="ptitle">${esc(x.title)}</h1>${linkList(d.links)}
     <dl class="facts"><dt>Company</dt><dd>${esc(d.company)}</dd><dt>Role</dt><dd>${esc(d.role)}</dd><dt>Timeline</dt><dd>${esc(d.timeline)}</dd></dl>`;
   return {title: x.title+" at "+d.company+" — Afrin S.", html: head + secs.map((s,i)=>Section(s,i,`<div class="prose">${s.b}</div>`)).join(""),
     desc: clip(x.text || ""), image: "/assets/logo.png",
