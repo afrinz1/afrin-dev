@@ -3,7 +3,7 @@
 const DATA = {
   now: "Exploring backend systems, full-stack development, and open-source software.",
   quickLinks: [
-    {label: "Résumé", href: "assets/Afrin-Resume.pdf"}, {label: "GitHub", href: "https://github.com/afrinz1"},
+    {label: "Résumé", href: "/assets/Afrin-Resume.pdf"}, {label: "GitHub", href: "https://github.com/afrinz1"},
     {label: "LinkedIn", href: "https://www.linkedin.com/in/afrinzero1/"}, {label: "Email", href: "mailto:afrinz2004@gmail.com"}
   ],
   intro: {
@@ -20,7 +20,7 @@ const DATA = {
     {slug: "hectic-lab", title: "Hectic Lab", date: "2026", kind: "Full-stack studio management portfolio",
      text: "A full-stack studio management portfolio with role-based editing, an AI chatbot that answers from the database, live analytics and a versioned API. Currently shows demo data.",
      stack: "React, TypeScript, Vite, Tailwind, Django, DRF, PostgreSQL, Gemini, Railway, Vercel",
-     cover: {src: "assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
+     cover: {src: "/assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
      links: [{label: "Live site", href: "https://hectic-labs.vercel.app/"}, {label: "API", href: "https://hl-portfolio-production.up.railway.app/api/v1/"}, {label: "Source", href: "https://github.com/afrinz1/hl-portfolio"}],
      detail: {
       role: "Full-stack developer", timeline: "2026",
@@ -67,10 +67,10 @@ const DATA = {
           "Instagram analytics is modelled but unused, because Instagram’s API needs business verification the studio doesn’t have yet.",
           "The editor dashboard is only partly built, so some management workflows still live outside it."]},
       shots: [
-        {src: "assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
-        {src: "assets/images/projects/hectic-lab/backend.webp", caption: "Hectic Lab backend"},
-        {src: "assets/images/projects/hectic-lab/editor.webp", caption: "Hectic Lab editor"},
-        {src: "assets/images/projects/hectic-lab/model.png", caption: "Hectic Lab data model"}
+        {src: "/assets/images/projects/hectic-lab/home.webp", caption: "Hectic Lab home page"},
+        {src: "/assets/images/projects/hectic-lab/backend.webp", caption: "Hectic Lab backend"},
+        {src: "/assets/images/projects/hectic-lab/editor.webp", caption: "Hectic Lab editor"},
+        {src: "/assets/images/projects/hectic-lab/model.png", caption: "Hectic Lab data model"}
       ],
       next: [
         "Finish the editor dashboard and the remaining management workflows.",
@@ -80,7 +80,7 @@ const DATA = {
     {slug: "amsham", title: "Amsham", date: "2026", kind: "Anonymous messaging app, a hobby project",
      text: "A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.",
      stack: "Figma, React, TypeScript, Django, PostgreSQL, Vercel, Railway",
-     cover: {src: "assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
+     cover: {src: "/assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
      links: [{label: "Live site", href: "https://amsham-frontend-lyart.vercel.app/"}],
      detail: {
       role: "Designer and developer", timeline: "2026",
@@ -117,15 +117,15 @@ const DATA = {
           "The scope is deliberately small, and it isn’t built to scale.",
           "There’s no grand plan for it — it does its one job, and that’s fine by me."]},
       shots: [
-        {src: "assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
-        {src: "assets/images/projects/amsham/backend.webp", caption: "Amsham backend"},
-        {src: "assets/images/projects/amsham/Slice 1.webp", caption: "Amsham messaging interface"}
+        {src: "/assets/images/projects/amsham/home.webp", caption: "Amsham home page"},
+        {src: "/assets/images/projects/amsham/backend.webp", caption: "Amsham backend"},
+        {src: "/assets/images/projects/amsham/Slice 1.webp", caption: "Amsham messaging interface"}
       ]
      }},
     {slug: "kudumbashri", title: "Kudumbashri", date: "2026", kind: "Real-time chat application",
      text: "A full-stack real-time chat app for connecting, messaging and sharing images instantly, with live online status and 30+ themes.",
      stack: "React, Vite, Tailwind CSS, DaisyUI, Zustand, Node.js, Express, MongoDB, Socket.io, Cloudinary",
-     cover: {src: "assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"},
+     cover: {src: "/assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"},
      links: [{label: "Live demo", href: "https://mern-project-unzm.onrender.com/login"}, {label: "Source", href: "https://github.com/afrinz1/Mern---project"}],
      detail: {
       role: "Full-stack developer", timeline: "2026",
@@ -176,13 +176,13 @@ const DATA = {
           "Online status is kept in an in-memory map, so it resets whenever the server restarts — and on Render’s free tier, it does sleep.",
           "The socket identifies a user with a plain userId query parameter rather than the auth token, which is simple but not something I’d leave as-is on a real app."]},
       shots: [
-        {src: "assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"}
+        {src: "/assets/images/projects/kudumbashri/home.webp", caption: "Kudumbashri home page"}
       ]
      }},
     {slug: "camzon", title: "CAMZON", date: "2026, ongoing", kind: "Bathware brand site, in development",
      text: "A responsive React site for a premium bathware brand, with a filterable catalog of 331 products across 26 collections. Still in development: a backend API and an admin dashboard are being added.",
      stack: "React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion",
-     cover: {src: "assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
+     cover: {src: "/assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
      links: [{label: "Live site", href: "https://www.camzonlifestyle.com/"}],
      detail: {
       role: "Full-stack developer", timeline: "2026, ongoing",
@@ -236,14 +236,14 @@ const DATA = {
           "A wishlist that persists between visits.",
           "Enquiry and order forms that submit to the backend."]},
       shots: [
-        {src: "assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
-        {src: "assets/images/projects/camzon/Slice 2.webp", caption: "CAMZON product catalog"}
+        {src: "/assets/images/projects/camzon/home.webp", caption: "CAMZON home page"},
+        {src: "/assets/images/projects/camzon/Slice 2.webp", caption: "CAMZON product catalog"}
       ]
      }},
     {slug: "gait-cognitive-detection", title: "Gait-Based Cognitive Impairment Detection System", date: "2026", kind: "Final-year project",
      text: "An experimental system that explores whether walking patterns can indicate cognitive decline, using an LSTM model fed by Arduino sensor data and shown through a React dashboard. First Place, Department Project Evaluation.",
      stack: "Python, LSTM, React, Arduino",
-     cover: {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page", portrait: true},
+     cover: {src: "/assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page", portrait: true},
      links: [{label: "Frontend", href: "https://github.com/afrinz1/cognitive_impairment_identification"}, {label: "Backend", href: "https://github.com/afrinz1/main-project---backend"}, {label: "Conference paper", href: "https://drive.google.com/file/d/1BadyuQJxs-UFhWKdyPmMCEaXsFk3D8Se/view?usp=sharing"}],
      detail: {
       role: "Developer", timeline: "2026",
@@ -283,8 +283,8 @@ const DATA = {
           "The dataset is small and balanced by construction, and the signal is thin — two gyroscope channels and a threshold flag, without an accelerometer or any clinical context beyond the MMSE mapping.",
           "The prediction step doesn’t check its inputs. A saved run had every gait parameter come out as nan and still produced a score with a high confidence figure, because that confidence is a simple heuristic based on feature spread rather than a calibrated probability. Real-world validation — recording actual sessions and comparing against a clinician’s MMSE — is still to come."]},
       shots: [
-        {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page"},
-        {src: "assets/images/projects/gait-cognitive-detection/cognitive1.webp", caption: "Cognitive assessment result"}
+        {src: "/assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page"},
+        {src: "/assets/images/projects/gait-cognitive-detection/cognitive1.webp", caption: "Cognitive assessment result"}
       ]
      }}
   ],
@@ -321,17 +321,17 @@ const DATA = {
   ],
   education: [
     {title: "B.Tech, Computer Science & Engineering", where: "Marian Engineering College", date: "May 2026", text: "Graduated with a CGPA of 8.35/10."},
-    {title: "Higher Secondary, Computer Science", where: "Christ Nagar Senior Secondary School", date: "", text: "Scored 90.4%."}
+    {title: "Higher Secondary, Class 12th", where: "Christ Nagar Senior Secondary School", date: "2022", text: "Scored 90.4%."}
   ],
   achievements: [
     {title: "First Place, Department Project Evaluation", where: "Marian Engineering College", date: "2026", text: "", images: [
-      {src: "assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page"},
-      {src: "assets/images/projects/gait-cognitive-detection/cognitive1.webp", caption: "Cognitive assessment result"}
+      {src: "/assets/images/projects/gait-cognitive-detection/home.webp", caption: "Gait analysis home page"},
+      {src: "/assets/images/projects/gait-cognitive-detection/cognitive1.webp", caption: "Cognitive assessment result"}
     ]},
-    {title: "Shortlisted, Smart India Hackathon", where: "", date: "", text: "", images: [
-      {src: "assets/images/sih2.webp", caption: "Smart India Hackathon — photo 1"},
-      {src: "assets/images/sih3.webp", caption: "Smart India Hackathon — photo 2"},
-      {src: "assets/images/sih4.webp", caption: "Smart India Hackathon — photo 3"}
+    {title: "Shortlisted, Smart India Hackathon", where: "", date: "2025", text: "", images: [
+      {src: "/assets/images/sih2.webp", caption: "Smart India Hackathon — photo 1"},
+      {src: "/assets/images/sih3.webp", caption: "Smart India Hackathon — photo 2"},
+      {src: "/assets/images/sih4.webp", caption: "Smart India Hackathon — photo 3"}
     ]}
   ],
   blog: [
@@ -444,7 +444,7 @@ const Figure = (x, href) => {
     : `<button type="button" class="thumb${o.portrait ? " portrait" : ""}" data-src="${esc(o.src||"")}" data-cap="${esc(c)}" aria-label="View image${c ? ": "+esc(c) : ""}">${image}</button>`;
   return `<figure class="fig">${thumb}</figure>`;
 };
-const Entry = e => { const h = e.href || (e.slug ? "#project-"+e.slug : "");
+const Entry = e => { const h = e.href || (e.slug ? "/projects/"+e.slug+"/" : "");
   return `<article class="entry"><div class="when">${esc(e.date||"")}</div><div>
   <h3>${h?`<a href="${h}" style="text-decoration:none">${esc(e.title)}</a>`:esc(e.title)}</h3>
   ${e.where?`<div class="meta">${esc(e.where)}</div>`:""}${e.kind?`<div class="meta">${esc(e.kind)}</div>`:""}
@@ -453,7 +453,8 @@ const Entry = e => { const h = e.href || (e.slug ? "#project-"+e.slug : "");
   ${e.stack ? Figure(e.cover || {caption:""}, h) : ""}
   ${e.images && e.images.length ? `<div class="entry-images">${e.images.map(image => Figure(image)).join("")}</div>` : ""}
   ${e.image ? Figure({src: e.image, caption: "Proof"}) : ""}</article>`; };
-const PostItem = p => `<article class="post"><span class="when">${esc(p.date)}</span><div><h3><a href="#post-${p.slug}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div></article>`;
+const PostItem = p => `<article class="post"><span class="when">${esc(p.date)}</span><div><h3><a href="/blog/${p.slug}/">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div></article>`;
+const clip = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 const rich = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" rel="noopener">${u}</a>`);
 const bracket = s => s.startsWith("[") ? `<p class="todo">${esc(s)}</p>` : `<p>${esc(s)}</p>`;
 const flist = a => `<ul class="flist">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -473,10 +474,12 @@ function homeView(){
     experience: DATA.experience.map(x => Entry({...x, href: "#experience-"+x.slug, cta: "Read more"})).join(""),
     education: DATA.education.map(Entry).join(""),
     achievements: DATA.achievements.map(Entry).join(""),
-    "blog-latest": DATA.blog.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="#blog">Read the blog</a></p>`
+    "blog-latest": DATA.blog.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="/blog/">Read the blog</a></p>`
   };
   return {title: "Afrin S. — Full-Stack Developer", html: SECTIONS.map((s,i)=>Section(s,i,b[s.id])).join(""),
-    nav: SECTIONS.map(s => s.id==="blog-latest" ? {label:"Blog", href:"#blog"} : {label:s.label, scroll:s.id})};
+    desc: "Afrin S., full-stack developer (Python, Django, React) based in Trivandrum, Kerala. Portfolio and blog.",
+    image: "/assets/logo.png",
+    nav: SECTIONS.map(s => s.id==="blog-latest" ? {label:"Blog", href:"/blog/"} : {label:s.label, scroll:s.id})};
 }
 function projectView(p){
   const d = p.detail;
@@ -490,20 +493,26 @@ function projectView(p){
     d.next ? {id:"next",label:"What’s next",b:nextBody} : null,
     {id:"screens",label:"Screenshots",b:d.shots.map(image => Figure(image)).join("")}
   ].filter(Boolean);
-  const head = `<a class="back" href="#projects">Back to projects</a><h1 class="ptitle">${esc(p.title)}</h1>${linkList(p.links)}
+  const head = `<a class="back" href="/#projects">Back to projects</a><h1 class="ptitle">${esc(p.title)}</h1>${linkList(p.links)}
     <dl class="facts"><dt>Type</dt><dd>${esc(p.kind)}</dd><dt>Role</dt><dd>${esc(d.role)}</dd><dt>Timeline</dt><dd>${esc(p.date)}</dd><dt>Stack</dt><dd>${esc(p.stack)}</dd></dl>`;
   return {title: p.title+" — Afrin S.", html: head + secs.map((s,i)=>Section(s,i,`<div class="prose">${s.b}</div>`)).join(""),
-    nav: [{label:"All projects", href:"#projects"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
+    desc: clip(p.text || p.kind), image: (p.cover && p.cover.src) || "/assets/logo.png",
+    nav: [{label:"All projects", href:"/#projects"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
 }
 function blogView(){
-  return {title: "Blog — Afrin S.", html: `<a class="back" href="#introduction">Back to home</a>` +
+  const posts = DATA.blog.map(p=>({label:p.title, href:"/blog/"+p.slug+"/"}));
+  return {title: "Blog — Afrin S.", html: `<a class="back" href="/">Back to home</a>` +
     Section({id:"entries",label:"Blog"},0,DATA.blog.map(PostItem).join("")),
-    nav: [{label:"Home", href:"#introduction"}, {label:"All posts", href:"#blog"}].concat(DATA.blog.map(p=>({label:p.title, href:"#post-"+p.slug})))};
+    desc: "Notes on backend and full-stack development by Afrin S.: migrations, authentication, deployment and building apps from scratch.",
+    image: "/assets/logo.png",
+    nav: [{label:"Home", href:"/"}, {label:"All posts", href:"/blog/"}].concat(posts)};
 }
 function postView(p){
-  return {title: p.title+" — Afrin S.", html: `<a class="back" href="#blog">Back to blog</a><h1 class="ptitle">${esc(p.title)}</h1>
+  const posts = DATA.blog.map(x=>({label:x.title, href:"/blog/"+x.slug+"/"}));
+  return {title: p.title+" — Afrin S.", html: `<a class="back" href="/blog/">Back to blog</a><h1 class="ptitle">${esc(p.title)}</h1>
     <p class="meta" style="margin:8px 0 32px">${esc(p.date)}</p><div class="prose">${p.body.map(t=>t.startsWith("• ")?`<p class="bl">${rich(t.slice(2))}</p>`:`<p>${rich(t)}</p>`).join("")}</div>`,
-    nav: [{label:"Home", href:"#introduction"}, {label:"All posts", href:"#blog"}].concat(DATA.blog.map(x=>({label:x.title, href:"#post-"+x.slug})))};
+    desc: clip(p.summary), image: "/assets/logo.png",
+    nav: [{label:"Home", href:"/"}, {label:"All posts", href:"/blog/"}].concat(posts)};
 }
 
 function experienceView(x){
@@ -514,15 +523,25 @@ function experienceView(x){
     {id:"tools",label:"Tools",b:bracket(d.tools)},
     {id:"takeaways",label:"Takeaways",b:bracket(d.takeaways)}
   ];
-  const head = `<a class="back" href="#experience">Back to experience</a><h1 class="ptitle">${esc(x.title)}</h1>
+  const head = `<a class="back" href="/#experience">Back to experience</a><h1 class="ptitle">${esc(x.title)}</h1>
     <dl class="facts"><dt>Company</dt><dd>${esc(d.company)}</dd><dt>Role</dt><dd>${esc(d.role)}</dd><dt>Timeline</dt><dd>${esc(d.timeline)}</dd></dl>`;
   return {title: x.title+" at "+d.company+" — Afrin S.", html: head + secs.map((s,i)=>Section(s,i,`<div class="prose">${s.b}</div>`)).join(""),
-    nav: [{label:"All experience", href:"#experience"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
+    desc: clip(x.text || ""), image: "/assets/logo.png",
+    nav: [{label:"All experience", href:"/#experience"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
 }
 
-/* ---------- Router and behaviour ---------- */
+/* ---------- Exports used by build.js to prerender routes ---------- */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { DATA, SECTIONS, homeView, projectView, experienceView, blogView, postView, esc };
+}
+
+/* ---------- Router and behaviour (browser only) ---------- */
+if (typeof document !== "undefined") (function(){
+const ORIGIN = location.origin;
 const scroller = document.getElementById("scroller"), content = document.getElementById("content"), navEl = document.getElementById("nav");
-let current = "", io = null, rvIO = null;
+let current = "", io = null, rvIO = null, firstDraw = true;
+const loaderEl = document.querySelector(".loader");
+const animateFirst = !(loaderEl && loaderEl.style.display === "none");
 const mobileMQ = matchMedia("(max-width:960px)");
 const glideOK = () => matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion:reduce)").matches && !mobileMQ.matches;
 const ss = {y:0, t:0, on:false, last:0};
@@ -547,7 +566,7 @@ scroller.addEventListener("wheel", e => {
   glide((ss.on ? ss.t : scroller.scrollTop) + e.deltaY * (e.deltaMode===1 ? 32 : 1));
 }, {passive:false});
 scroller.addEventListener("scroll", () => { if(!ss.on) ss.y = scroller.scrollTop; });
-function draw(v){
+function draw(v, animate){
   content.innerHTML = v.html; document.title = v.title;
   navEl.innerHTML = v.nav.map((n,i)=>`<li><a href="${n.href||"#"}" ${n.scroll?`data-scroll="${n.scroll}"`:""}><b>${num(i)}</b>${esc(n.label)}</a></li>`).join("");
   if(io) io.disconnect();
@@ -557,31 +576,79 @@ function draw(v){
   }}), {root: matchMedia("(max-width:960px)").matches ? null : scroller, rootMargin:"0px 0px -70% 0px"});
   content.querySelectorAll("section[id]").forEach(s => io.observe(s));
   if(rvIO) rvIO.disconnect();
+  if(!animate) return;
   rvIO = new IntersectionObserver(es => es.forEach(en => { if(en.isIntersecting){
     rvIO.unobserve(en.target);
     setTimeout(() => en.target.classList.add("in"), Math.max(0, 1500 - performance.now()));
   }}), {root: mobileMQ.matches ? null : scroller, rootMargin:"0px 0px -6% 0px", threshold:.05});
   content.querySelectorAll("section>h2, .lead, .sk, .ptitle, .facts, .back, .entry, .post, .prose>*").forEach(el => { el.classList.add("rv"); rvIO.observe(el); });
 }
+function normPath(p){ return p.replace(/\/afrin-portfolio\.html$/,"/").replace(/\/index\.html$/,"/"); }
+function setMeta(v){
+  document.title = v.title;
+  const canon = ORIGIN + normPath(location.pathname);
+  const set = (sel, val) => { const el = document.head.querySelector(sel); if(el && val != null) el.setAttribute("content", val); };
+  set('meta[name="description"]', v.desc);
+  set('meta[property="og:title"]', v.title);
+  set('meta[property="og:description"]', v.desc);
+  set('meta[property="og:url"]', canon);
+  set('meta[name="twitter:title"]', v.title);
+  set('meta[name="twitter:description"]', v.desc);
+  if(v.image){ set('meta[property="og:image"]', ORIGIN+v.image); set('meta[name="twitter:image"]', ORIGIN+v.image); }
+  const c = document.head.querySelector('link[rel="canonical"]'); if(c) c.setAttribute("href", canon);
+}
+function markNav(){
+  const here = normPath(location.pathname) + location.hash;
+  navEl.querySelectorAll("a").forEach(a => {
+    if(a.hasAttribute("data-scroll")) return;
+    let u; try { u = new URL(a.getAttribute("href"), ORIGIN); } catch(_) { return; }
+    a.setAttribute("aria-current", normPath(u.pathname)+u.hash === here ? "true" : "false");
+  });
+}
 function route(){
-  const h = location.hash.slice(1);
-  const p = DATA.projects.find(x => "project-"+x.slug===h), po = DATA.blog.find(x => "post-"+x.slug===h), ex = DATA.experience.find(x => "experience-"+x.slug===h);
-  const key = p||po||ex ? h : h==="blog" ? "blog" : "home";
-  if(key!==current){
-    current = key;
-    draw(p ? projectView(p) : po ? postView(po) : ex ? experienceView(ex) : key==="blog" ? blogView() : homeView());
-    ss.on = false; ss.y = ss.t = 0; scroller.scrollTo({top:0,behavior:"instant"}); window.scrollTo(0,0);
-    navEl.querySelectorAll("a:not([data-scroll])").forEach(a => a.setAttribute("aria-current", a.getAttribute("href")==="#"+h ? "true":"false"));
+  const path = normPath(location.pathname), h = location.hash.slice(1);
+  let key = "home", v = null, m;
+  if((m = path.match(/^\/projects\/([^\/]+)\/?$/))){
+    const p = DATA.projects.find(x => x.slug === decodeURIComponent(m[1]));
+    if(p){ key = "project/"+p.slug; v = projectView(p); }
+  } else if((m = path.match(/^\/blog\/([^\/]+)\/?$/))){
+    const p = DATA.blog.find(x => x.slug === decodeURIComponent(m[1]));
+    if(p){ key = "post/"+p.slug; v = postView(p); }
+  } else if(/^\/blog\/?$/.test(path)){
+    key = "blog"; v = blogView();
+  } else {
+    const ex = DATA.experience.find(x => "experience-"+x.slug === h);
+    if(ex){ key = "experience/"+ex.slug; v = experienceView(ex); }
   }
-  const t = key==="home" && h && document.getElementById(h);
-  if(t) goTo(t);
+  if(!v){ key = "home"; v = homeView(); }
+  if(key !== current){
+    current = key;
+    draw(v, !firstDraw || animateFirst);
+    firstDraw = false;
+    ss.on = false; ss.y = ss.t = 0; scroller.scrollTo({top:0,behavior:"instant"}); window.scrollTo(0,0);
+  }
+  setMeta(v);
+  if(key === "home" && h){ const t = document.getElementById(h); if(t) goTo(t); }
+  markNav();
 }
 navEl.addEventListener("click", e => {
   const a = e.target.closest("a[data-scroll]"); if(!a) return;
   e.preventDefault(); goTo(document.getElementById(a.dataset.scroll));
-  if(current==="home"){ try{history.replaceState(null,"","#"+a.dataset.scroll)}catch(_){} }
+  if(current==="home"){ try{history.replaceState(null,"","#"+a.dataset.scroll)}catch(_){} markNav(); }
 });
-addEventListener("hashchange", route);
+addEventListener("click", e => {
+  if(e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest("a[href]"); if(!a || a.target === "_blank") return;
+  const href = a.getAttribute("href");
+  if(!href || href === "#" || /^(https?:|mailto:|tel:)/i.test(href) || /\.pdf$/i.test(href)) return;
+  if(href.charAt(0) === "#" && document.getElementById(href.slice(1))) return; /* real in-page anchor: leave it to the browser */
+  let u; try { u = new URL(href, location.href); } catch(_) { return; }
+  if(u.origin !== location.origin) return;
+  e.preventDefault();
+  history.pushState(null, "", href);
+  route();
+});
+addEventListener("popstate", route);
 document.getElementById("now").textContent = DATA.now;
 document.getElementById("qlinks").innerHTML = DATA.quickLinks.map(l=>{
   const ext = /^https?:/i.test(l.href) || /\.pdf$/i.test(l.href);
@@ -636,3 +703,4 @@ addEventListener("keydown", e => {
   if(e.key==="ArrowLeft") lbShow(gi-1);
 });
 route();
+})();

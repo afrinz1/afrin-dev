@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amsham — Afrin S.</title>
+<meta name="description" content="A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.">
+<link rel="canonical" href="https://afrin-dev.vercel.app/projects/amsham/">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1D1B" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Afrin S.">
+<meta property="og:title" content="Amsham — Afrin S.">
+<meta property="og:description" content="A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.">
+<meta property="og:url" content="https://afrin-dev.vercel.app/projects/amsham/">
+<meta property="og:image" content="https://afrin-dev.vercel.app/assets/images/projects/amsham/home.webp">
+<meta property="og:image:alt" content="Afrin S.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Amsham — Afrin S.">
+<meta name="twitter:description" content="A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.">
+<meta name="twitter:image" content="https://afrin-dev.vercel.app/assets/images/projects/amsham/home.webp">
+<link rel="icon" href="/assets/logo.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CreativeWork","name":"Amsham","description":"A standalone hobby project for sending anonymous messages. Designed in Figma, built from scratch, then deployed.","url":"https://afrin-dev.vercel.app/projects/amsham/","genre":"Anonymous messaging app, a hobby project","keywords":"Figma, React, TypeScript, Django, PostgreSQL, Vercel, Railway","image":"https://afrin-dev.vercel.app/assets/images/projects/amsham/home.webp","author":{"@type":"Person","name":"Afrin S.","url":"https://afrin-dev.vercel.app/"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#scroller">Skip to content</a>
+<div class="loader" style="display:none" aria-hidden="true"><div class="ld"><span>Afrin S.</span><em>Full-Stack Developer</em></div><i class="t"></i><i class="r"></i><i class="bt"></i><i class="l"></i></div>
+<div class="app">
+ <aside class="left" aria-label="Profile">
+  <div class="avatar"><img src="/assets/images/afrin/afrin.webp" alt="Afrin S."></div>
+  <div>
+   <h1 class="name"><a href="/#introduction" style="text-decoration:none">Afrin S.</a></h1>
+   <p class="title">Full-Stack Developer<br>Python / Django / React</p>
+  </div>
+  <p class="bio">Building database-driven web apps, one API at a time.</p>
+  <p class="status">Open to full-time roles</p>
+  <ul class="contact">
+   <li><span>Email</span><br><a href="mailto:afrinz2004@gmail.com">afrinz2004@gmail.com</a></li>
+   <li><span>Phone</span><br><a href="tel:+919645756332">+91 9645756332</a></li>
+   <li><span>Location</span><br>Trivandrum, Kerala</li>
+   <li><a href="https://github.com/afrinz1" rel="noopener" target="_blank">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/afrinzero1/" rel="noopener" target="_blank">LinkedIn</a></li>
+  </ul>
+ </aside>
+
+ <main id="scroller" tabindex="-1"><div class="wrap" id="content"><a class="back" href="/#projects">Back to projects</a><h1 class="ptitle">Amsham</h1><div class="links"><a href="https://amsham-frontend-lyart.vercel.app/" rel="noopener">Live site</a></div>
+    <dl class="facts"><dt>Type</dt><dd>Anonymous messaging app, a hobby project</dd><dt>Role</dt><dd>Designer and developer</dd><dt>Timeline</dt><dd>2026</dd><dt>Stack</dt><dd>Figma, React, TypeScript, Django, PostgreSQL, Vercel, Railway</dd></dl><section id="overview"><h2>Overview</h2><div class="prose"><p>Amsham is an anonymous messaging app: anyone can send a message, no name attached. It’s a small standalone hobby project, unrelated to Hectic Lab, that I designed, built and deployed on my own.</p><p>I built it from scratch as an exercise: the backend and database first, then the front end and the design, then getting it deployed.</p><p>I named it Amsham for absolutely no reason.</p></div></section><section id="features"><h2>What it does</h2><div class="prose"><ul class="flist"><li>Anonymous messages: anyone can send one.</li><li>A real backend, with API endpoints that return actual data.</li><li>Messages are kept in the database, not just in the browser.</li></ul></div></section><section id="build"><h2>How it’s built</h2><div class="prose"><p>Back end first: the Django models and API endpoints that handle the messages.</p><p>Database: PostgreSQL, where the messages are stored.</p><p>Then the front end, with the UI and UX designed in Figma and built in React and TypeScript, calling the backend over its API.</p><p>Deployment: the front end on Vercel, the backend and database on Railway.</p><p>I built it back to front — the backend and database first, then the interface — so the API was already in place by the time I connected the two.</p></div></section><section id="architecture"><h2>Architecture</h2><div class="prose"><p>The React front end sends requests to Django’s API endpoints. Django reads and writes the messages in PostgreSQL. Vercel serves the front end; Railway runs the backend and the database.</p><ul class="arch"><li><b>React + TypeScript</b><span>Message interface</span></li><li><b>Django</b><span>API endpoints and message handling</span></li><li><b>PostgreSQL</b><span>Message storage</span></li><li><b>Vercel</b><span>Frontend deployment</span></li><li><b>Railway</b><span>Backend and database deployment</span></li><li><b>Figma</b><span>UI and UX design</span></li></ul></div></section><section id="decisions"><h2>Decisions and lessons</h2><div class="prose"><p>Getting it deployed took way too many failed attempts, but a proper backend with proper endpoints came out of it.</p><p class="sub">What broke, and how it got fixed</p><ul class="flist"><li>Deploying was the hard part. The front end and the backend ship separately, and getting them to point at each other in production took more attempts than I’d like to admit.</li><li>I learned to keep settings like the API base URL out of the code, because the values that work locally aren’t the ones that work once it’s deployed.</li><li>It’s also where the full-stack picture clicked: the React app calls the API, the API talks to PostgreSQL, and each half has to be right for the whole thing to work.</li></ul><p class="sub">Still open</p><ul class="flist"><li>The scope is deliberately small, and it isn’t built to scale.</li><li>There’s no grand plan for it — it does its one job, and that’s fine by me.</li></ul></div></section><section id="screens"><h2>Screenshots</h2><div class="prose"><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/amsham/home.webp" data-cap="Amsham home page" aria-label="View image: Amsham home page"><img src="/assets/images/projects/amsham/home.webp" alt="" loading="lazy"></button></figure><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/amsham/backend.webp" data-cap="Amsham backend" aria-label="View image: Amsham backend"><img src="/assets/images/projects/amsham/backend.webp" alt="" loading="lazy"></button></figure><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/amsham/Slice 1.webp" data-cap="Amsham messaging interface" aria-label="View image: Amsham messaging interface"><img src="/assets/images/projects/amsham/Slice 1.webp" alt="" loading="lazy"></button></figure></div></section></div><noscript><div class="wrap"><h2>About</h2><p>Afrin S. is a full-stack developer based in Trivandrum, Kerala, working with Python, Django, REST APIs and React.</p><p>This site is a portfolio and blog of database-driven web apps. See <a href="https://github.com/afrinz1">GitHub</a> for the source and <a href="mailto:afrinz2004@gmail.com">email</a> to get in touch.</p></div></noscript></main>
+
+ <aside class="right" aria-label="Site navigation and links">
+  <nav aria-label="Sections"><ol id="nav"><li><a href="/#projects"><b>01</b>All projects</a></li><li><a href="#" data-scroll="overview"><b>02</b>Overview</a></li><li><a href="#" data-scroll="features"><b>03</b>What it does</a></li><li><a href="#" data-scroll="build"><b>04</b>How it’s built</a></li><li><a href="#" data-scroll="architecture"><b>05</b>Architecture</a></li><li><a href="#" data-scroll="decisions"><b>06</b>Decisions and lessons</a></li><li><a href="#" data-scroll="screens"><b>07</b>Screenshots</a></li></ol></nav>
+  <div class="now"><small>Currently learning</small><p id="now">Exploring backend systems, full-stack development, and open-source software.</p></div>
+  <div>
+   <div class="qlinks" id="qlinks"><a href="/assets/Afrin-Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a><a href="https://github.com/afrinz1" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/afrinzero1/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:afrinz2004@gmail.com" rel="noopener">Email</a></div>
+   <p><small>Last updated Dec 2026<br>© 2026 Afrin S.</small></p>
+   <button class="theme" id="theme" type="button">Switch theme</button>
+  </div>
+ </aside>
+</div>
+
+<div class="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><button type="button" class="lb-x">Close</button><figure><div class="lb-img"></div></figure><div class="lb-nav"><button type="button" class="lb-prev">Previous</button><button type="button" class="lb-next">Next</button></div></div>
+<div class="cur" aria-hidden="true"><svg viewBox="0 0 18 24" fill="none"><path d="M1.5 1.5V18.5L6 14.5L9 21.5L12 20.2L9.1 13.4H15Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+<script src="/script.js"></script>
+</body>
+</html>

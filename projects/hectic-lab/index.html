@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hectic Lab — Afrin S.</title>
+<meta name="description" content="A full-stack studio management portfolio with role-based editing, an AI chatbot that answers from the database, live analytics and a versioned API. Currently shows demo data.">
+<link rel="canonical" href="https://afrin-dev.vercel.app/projects/hectic-lab/">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1D1B" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Afrin S.">
+<meta property="og:title" content="Hectic Lab — Afrin S.">
+<meta property="og:description" content="A full-stack studio management portfolio with role-based editing, an AI chatbot that answers from the database, live analytics and a versioned API. Currently shows demo data.">
+<meta property="og:url" content="https://afrin-dev.vercel.app/projects/hectic-lab/">
+<meta property="og:image" content="https://afrin-dev.vercel.app/assets/images/projects/hectic-lab/home.webp">
+<meta property="og:image:alt" content="Afrin S.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hectic Lab — Afrin S.">
+<meta name="twitter:description" content="A full-stack studio management portfolio with role-based editing, an AI chatbot that answers from the database, live analytics and a versioned API. Currently shows demo data.">
+<meta name="twitter:image" content="https://afrin-dev.vercel.app/assets/images/projects/hectic-lab/home.webp">
+<link rel="icon" href="/assets/logo.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CreativeWork","name":"Hectic Lab","description":"A full-stack studio management portfolio with role-based editing, an AI chatbot that answers from the database, live analytics and a versioned API. Currently shows demo data.","url":"https://afrin-dev.vercel.app/projects/hectic-lab/","genre":"Full-stack studio management portfolio","keywords":"React, TypeScript, Vite, Tailwind, Django, DRF, PostgreSQL, Gemini, Railway, Vercel","image":"https://afrin-dev.vercel.app/assets/images/projects/hectic-lab/home.webp","author":{"@type":"Person","name":"Afrin S.","url":"https://afrin-dev.vercel.app/"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#scroller">Skip to content</a>
+<div class="loader" style="display:none" aria-hidden="true"><div class="ld"><span>Afrin S.</span><em>Full-Stack Developer</em></div><i class="t"></i><i class="r"></i><i class="bt"></i><i class="l"></i></div>
+<div class="app">
+ <aside class="left" aria-label="Profile">
+  <div class="avatar"><img src="/assets/images/afrin/afrin.webp" alt="Afrin S."></div>
+  <div>
+   <h1 class="name"><a href="/#introduction" style="text-decoration:none">Afrin S.</a></h1>
+   <p class="title">Full-Stack Developer<br>Python / Django / React</p>
+  </div>
+  <p class="bio">Building database-driven web apps, one API at a time.</p>
+  <p class="status">Open to full-time roles</p>
+  <ul class="contact">
+   <li><span>Email</span><br><a href="mailto:afrinz2004@gmail.com">afrinz2004@gmail.com</a></li>
+   <li><span>Phone</span><br><a href="tel:+919645756332">+91 9645756332</a></li>
+   <li><span>Location</span><br>Trivandrum, Kerala</li>
+   <li><a href="https://github.com/afrinz1" rel="noopener" target="_blank">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/afrinzero1/" rel="noopener" target="_blank">LinkedIn</a></li>
+  </ul>
+ </aside>
+
+ <main id="scroller" tabindex="-1"><div class="wrap" id="content"><a class="back" href="/#projects">Back to projects</a><h1 class="ptitle">Hectic Lab</h1><div class="links"><a href="https://hectic-labs.vercel.app/" rel="noopener">Live site</a><a href="https://hl-portfolio-production.up.railway.app/api/v1/" rel="noopener">API</a><a href="https://github.com/afrinz1/hl-portfolio" rel="noopener">Source</a></div>
+    <dl class="facts"><dt>Type</dt><dd>Full-stack studio management portfolio</dd><dt>Role</dt><dd>Full-stack developer</dd><dt>Timeline</dt><dd>2026</dd><dt>Stack</dt><dd>React, TypeScript, Vite, Tailwind, Django, DRF, PostgreSQL, Gemini, Railway, Vercel</dd></dl><section id="overview"><h2>Overview</h2><div class="prose"><p>Hectic Lab is a full-stack studio management portfolio. Visitors browse the studio’s work, ask questions through an AI chatbot and send inquiries, while editors manage everything from a dashboard.</p><p>The data currently on the site is demo data. Real projects and studio content are coming soon.</p></div></section><section id="features"><h2>What it does</h2><div class="prose"><ul class="flist"><li>Portfolio and project management, with categories and media.</li><li>Editor dashboard for admins and editors, with role-based access.</li><li>AI chatbot that answers questions about the studio’s work straight from the database.</li><li>Public analytics page built from live database data, with no fake numbers.</li><li>Client inquiry flow with email notifications.</li></ul></div></section><section id="build"><h2>How it’s built</h2><div class="prose"><p>Front end: React, TypeScript, Vite and Tailwind, deployed on Vercel.</p><p>Back end: Django and DRF with PostgreSQL, deployed on Railway.</p><p>Six models cover projects, studio details, inquiries, the AI assistant, Instagram analytics and authentication.</p><p>Most of the work sits in the backend, so a few specifics are worth spelling out:</p><ul class="flist"><li>JWT authentication with short-lived access tokens.</li><li>Refresh-token rotation and blacklisting, so a used token can’t be replayed.</li><li>Refresh tokens are sent as HttpOnly cookies, out of reach of JavaScript.</li><li>CSRF double-submit protection on state-changing requests.</li><li>Role-based access control keeps admin and editor permissions separate.</li><li>A versioned REST API (v1), so a future v2 won’t break v1.</li><li>The Gemini chatbot reads its answers from the database, with rate limiting and caching.</li><li>Chat sessions are stored, so conversations can be revisited.</li></ul></div></section><section id="architecture"><h2>Architecture</h2><div class="prose"><p>The frontend calls the backend over a versioned REST API. The backend owns the database and reaches out to Gemini and Resend. Vercel serves the frontend; Railway runs the API and PostgreSQL.</p><ul class="arch"><li><b>React + TypeScript</b><span>Public portfolio and editor dashboard</span></li><li><b>Django REST Framework</b><span>Business logic, authentication and API endpoints</span></li><li><b>PostgreSQL</b><span>Application data and relationships</span></li><li><b>Gemini</b><span>AI chatbot responses</span></li><li><b>Resend</b><span>Email notifications</span></li><li><b>Railway</b><span>Backend and database deployment</span></li><li><b>Vercel</b><span>Frontend deployment</span></li></ul></div></section><section id="decisions"><h2>Decisions and lessons</h2><div class="prose"><p>Most of what broke was in the wiring, not the features themselves.</p><p class="sub">What broke, and how it got fixed</p><ul class="flist"><li>I deleted the wrong migration and briefly thought the database was gone; rebuilding the schema taught me to treat migrations as the source of truth.</li><li>Editor authentication failed over a CSRF mismatch. It’s fixed, and I finally understand why the token has to match on both ends.</li><li>The AI stopped answering in production because the Gemini API key was missing from the deployed environment; adding it on Railway fixed it.</li></ul><p class="sub">Still open</p><ul class="flist"><li>Instagram analytics is modelled but unused, because Instagram’s API needs business verification the studio doesn’t have yet.</li><li>The editor dashboard is only partly built, so some management workflows still live outside it.</li></ul></div></section><section id="next"><h2>What’s next</h2><div class="prose"><ul class="flist"><li>Finish the editor dashboard and the remaining management workflows.</li><li>Add the Instagram API integration once business verification is sorted.</li><li>Bring back streaming chat, which I removed along the way.</li></ul></div></section><section id="screens"><h2>Screenshots</h2><div class="prose"><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/hectic-lab/home.webp" data-cap="Hectic Lab home page" aria-label="View image: Hectic Lab home page"><img src="/assets/images/projects/hectic-lab/home.webp" alt="" loading="lazy"></button></figure><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/hectic-lab/backend.webp" data-cap="Hectic Lab backend" aria-label="View image: Hectic Lab backend"><img src="/assets/images/projects/hectic-lab/backend.webp" alt="" loading="lazy"></button></figure><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/hectic-lab/editor.webp" data-cap="Hectic Lab editor" aria-label="View image: Hectic Lab editor"><img src="/assets/images/projects/hectic-lab/editor.webp" alt="" loading="lazy"></button></figure><figure class="fig"><button type="button" class="thumb" data-src="/assets/images/projects/hectic-lab/model.png" data-cap="Hectic Lab data model" aria-label="View image: Hectic Lab data model"><img src="/assets/images/projects/hectic-lab/model.png" alt="" loading="lazy"></button></figure></div></section></div><noscript><div class="wrap"><h2>About</h2><p>Afrin S. is a full-stack developer based in Trivandrum, Kerala, working with Python, Django, REST APIs and React.</p><p>This site is a portfolio and blog of database-driven web apps. See <a href="https://github.com/afrinz1">GitHub</a> for the source and <a href="mailto:afrinz2004@gmail.com">email</a> to get in touch.</p></div></noscript></main>
+
+ <aside class="right" aria-label="Site navigation and links">
+  <nav aria-label="Sections"><ol id="nav"><li><a href="/#projects"><b>01</b>All projects</a></li><li><a href="#" data-scroll="overview"><b>02</b>Overview</a></li><li><a href="#" data-scroll="features"><b>03</b>What it does</a></li><li><a href="#" data-scroll="build"><b>04</b>How it’s built</a></li><li><a href="#" data-scroll="architecture"><b>05</b>Architecture</a></li><li><a href="#" data-scroll="decisions"><b>06</b>Decisions and lessons</a></li><li><a href="#" data-scroll="next"><b>07</b>What’s next</a></li><li><a href="#" data-scroll="screens"><b>08</b>Screenshots</a></li></ol></nav>
+  <div class="now"><small>Currently learning</small><p id="now">Exploring backend systems, full-stack development, and open-source software.</p></div>
+  <div>
+   <div class="qlinks" id="qlinks"><a href="/assets/Afrin-Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a><a href="https://github.com/afrinz1" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/afrinzero1/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:afrinz2004@gmail.com" rel="noopener">Email</a></div>
+   <p><small>Last updated Dec 2026<br>© 2026 Afrin S.</small></p>
+   <button class="theme" id="theme" type="button">Switch theme</button>
+  </div>
+ </aside>
+</div>
+
+<div class="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><button type="button" class="lb-x">Close</button><figure><div class="lb-img"></div></figure><div class="lb-nav"><button type="button" class="lb-prev">Previous</button><button type="button" class="lb-next">Next</button></div></div>
+<div class="cur" aria-hidden="true"><svg viewBox="0 0 18 24" fill="none"><path d="M1.5 1.5V18.5L6 14.5L9 21.5L12 20.2L9.1 13.4H15Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+<script src="/script.js"></script>
+</body>
+</html>

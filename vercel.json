@@ -1,8 +1,9 @@
 {
-  "rewrites": [
+  "redirects": [
     {
-      "source": "/",
-      "destination": "/afrin-portfolio.html"
+      "source": "/afrin-portfolio.html",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }
