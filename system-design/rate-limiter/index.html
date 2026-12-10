@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Designing a Distributed Rate Limiter — Afrin S.</title>
+<meta name="description" content="An API gateway that enforces per-client rate limits before a request reaches application code — atomic and shared via Redis Lua scripts.">
+<link rel="canonical" href="https://afrin-dev.vercel.app/system-design/rate-limiter/">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1D1B" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Afrin S.">
+<meta property="og:title" content="Designing a Distributed Rate Limiter — Afrin S.">
+<meta property="og:description" content="An API gateway that enforces per-client rate limits before a request reaches application code — atomic and shared via Redis Lua scripts.">
+<meta property="og:url" content="https://afrin-dev.vercel.app/system-design/rate-limiter/">
+<meta property="og:image" content="https://afrin-dev.vercel.app/assets/logo.png">
+<meta property="og:image:alt" content="Afrin S.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Designing a Distributed Rate Limiter — Afrin S.">
+<meta name="twitter:description" content="An API gateway that enforces per-client rate limits before a request reaches application code — atomic and shared via Redis Lua scripts.">
+<meta name="twitter:image" content="https://afrin-dev.vercel.app/assets/logo.png">
+<link rel="icon" href="/assets/logo.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Designing a Distributed Rate Limiter","description":"An API gateway that enforces per-client rate limits before a request reaches application code — atomic and shared via Redis Lua scripts.","url":"https://afrin-dev.vercel.app/system-design/rate-limiter/","mainEntityOfPage":"https://afrin-dev.vercel.app/system-design/rate-limiter/","author":{"@type":"Person","name":"Afrin S.","url":"https://afrin-dev.vercel.app/"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#scroller">Skip to content</a>
+<div class="loader" style="display:none" aria-hidden="true"><div class="ld"><span>Afrin S.</span><em>Full-Stack Developer</em></div><i class="t"></i><i class="r"></i><i class="bt"></i><i class="l"></i></div>
+<div class="app">
+ <aside class="left" aria-label="Profile">
+  <div class="avatar"><img src="/assets/images/afrin/afrin.webp" alt="Afrin S."></div>
+  <div>
+   <h1 class="name"><a href="/#introduction" style="text-decoration:none">Afrin S.</a></h1>
+   <p class="title">Full-Stack Developer<br>Python / Django / React</p>
+  </div>
+  <p class="bio">Building database-driven web apps, one API at a time.</p>
+  <p class="status">Open to full-time roles</p>
+  <ul class="contact">
+   <li><span>Email</span><br><a href="mailto:afrinz2004@gmail.com">afrinz2004@gmail.com</a></li>
+   <li><span>Phone</span><br><a href="tel:+919645756332">+91 9645756332</a></li>
+   <li><span>Location</span><br>Trivandrum, Kerala</li>
+   <li><a href="https://github.com/afrinz1" rel="noopener" target="_blank">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/afrinzero1/" rel="noopener" target="_blank">LinkedIn</a></li>
+  </ul>
+ </aside>
+
+ <main id="scroller" tabindex="-1"><div class="wrap" id="content"><a class="back" href="/system-design/">Back to system design</a><h1 class="ptitle">Designing a Distributed Rate Limiter</h1>
+    <dl class="facts"><dt>Type</dt><dd>System design / Backend engineering</dd><dt>Role</dt><dd>Solo — design, backend, infrastructure</dd><dt>Timeline</dt><dd>December 2026</dd><dt>Stack</dt><dd>Django + DRF, PostgreSQL, Redis (atomic Lua scripts), SimpleJWT</dd></dl><section id="overview"><h2>Overview</h2><div class="prose"><p>Gatekeeper is an API gateway that enforces per-client rate limits before a request reaches application code. It stops a single misbehaving client — a runaway loop, a scraper, or abuse — from consuming capacity the other clients depend on.</p><p>Clients authenticate with an API key and get their rate-limit status back in every response. The design goal was to make the limit decision <b>atomic and shared</b>: correct under concurrent traffic and consistent across workers.</p></div></section><section id="requirements"><h2>Requirements</h2><div class="prose"><ul class="flist"><li>API key authentication via <code>X-API-KEY</code>, with JWT login for the dashboard.</li><li>A per-client rate-limit policy, choosing one of two algorithms.</li><li>Rate-limit status returned as response headers; <code>429</code> when exceeded.</li><li>Atomic, shared state (no race between read and write).</li><li>Low latency — one Redis round-trip on the hot path.</li><li>Idle state expires; a missing or inactive policy never breaks a request.</li></ul></div></section><section id="architecture"><h2>Architecture</h2><div class="prose"><ul class="arch"><li><b><code>clients</code> app</b><span>users, JWT login, API key issue / hashing / auth.</span></li><li><b><code>policy</code> app</b><span>rate-limit policy, limiter service, the two algorithms.</span></li><li><b>PostgreSQL</b><span>durable data: users, API keys, policies.</span></li><li><b>Redis</b><span>ephemeral limiter counters, updated by atomic Lua scripts.</span></li></ul><figure class="fig wide"><button type="button" class="thumb" data-src="/assets/images/system-design/rate-limiter/gatekeeper-architecture.webp" data-cap="Figure 1 — client → API key auth → policy service → Redis Lua → response." aria-label="View image: Figure 1 — client → API key auth → policy service → Redis Lua → response."><img src="/assets/images/system-design/rate-limiter/gatekeeper-architecture.webp" alt="" loading="lazy"></button></figure><p class="cap">Figure 1 — client → API key auth → policy service → Redis Lua → response.</p><p class="sub">Request flow</p><ol class="olist"><li>Request arrives with an API key.</li><li>Auth resolves the key to a user (invalid/missing → <code>401</code>).</li><li>The policy for that user is loaded. Missing or inactive → allow, no headers.</li><li>The limiter runs one atomic Lua script in Redis: read → refill → decide → write.</li><li>The result becomes response headers and a <code>200</code> or <code>429</code>.</li></ol></div></section><section id="data-model"><h2>Data model</h2><div class="prose"><p class="sub">PostgreSQL (durable)</p><ul class="flist"><li><b>User</b> — the account.</li><li><b>APIKey</b> — <code>key_hash</code> (SHA-256), <code>prefix</code>, <code>is_active</code>, <code>expires_at</code>. The raw key is never stored.</li><li><b>RateLimitPolicy</b> — algorithm, its parameters, <code>is_active</code>.</li></ul><p class="sub">Redis (ephemeral)</p><ul class="flist"><li>One key per client + policy, holding the limiter's small state. Every key carries a TTL, so idle clients leave nothing behind.</li></ul><p>Policy is read rarely and must be durable, so it lives in Postgres. Limiter state is written on every request, is worthless seconds later, and must be shared and atomic — which is what Redis is for.</p></div></section><section id="algorithms"><h2>Algorithms</h2><div class="prose"><p><b>Token Bucket</b> — a bucket holds up to <code>capacity</code> tokens and refills at <code>refill_rate</code> per second. Each request takes a token; an empty bucket is rejected. Allows short bursts while enforcing a steady average rate.</p><p><b>Sliding Window Counter</b> — tracks the count in the current and previous windows and weights the previous one by how far the current window has advanced. Smooths the boundary spike a plain fixed window allows, using constant memory (two counters) rather than storing individual requests.</p></div></section><section id="api"><h2>API</h2><div class="prose"><p>Requests use <code>Authorization: Bearer &lt;jwt&gt;</code>, except the rate-limited endpoint, which uses <code>X-API-KEY</code>.</p><table class="tbl"><thead><tr><th>Method</th><th>Path</th><th>Purpose</th></tr></thead><tbody><tr><td>POST</td><td><code>/api/clients/register/</code></td><td>Create a user</td></tr><tr><td>POST</td><td><code>/api/clients/login/</code></td><td>Obtain JWT</td></tr><tr><td>GET / POST</td><td><code>/api/clients/keys/</code></td><td>List / create API keys</td></tr><tr><td>GET</td><td><code>/api/policy/test-rate-limit/</code></td><td>Rate-limited endpoint</td></tr></tbody></table><p>Rate-limited responses include:</p><pre class="code"><code>X-RateLimit-Limit: 20
+X-RateLimit-Remaining: 7
+Retry-After: 2          # only on 429</code></pre><p>Status codes: <code>200</code> allowed · <code>401</code> bad key · <code>429</code> limited.</p></div></section><section id="experiments"><h2>Experiments</h2><div class="prose"><p>Tested with <b>Locust</b> against a live Django + Redis backend, same API key for both algorithms under concurrent traffic.</p><figure class="fig wide"><button type="button" class="thumb" data-src="/assets/images/system-design/rate-limiter/locust-sliding-window.webp" data-cap="Figure 2 — Load test at ~20 requests/sec (sliding window, 1-second window, limit 20 requests). Request rate stays under 20/s." aria-label="View image: Figure 2 — Load test at ~20 requests/sec (sliding window, 1-second window, limit 20 requests). Request rate stays under 20/s."><img src="/assets/images/system-design/rate-limiter/locust-sliding-window.webp" alt="" loading="lazy"></button></figure><p class="cap">Figure 2 — Load test at ~20 requests/sec (sliding window, 1-second window, limit 20 requests). Request rate stays under 20/s.</p><p class="sub">Results</p><table class="tbl"><thead><tr><th>Metric</th><th>Token Bucket</th><th>Sliding Window</th></tr></thead><tbody><tr><td>Experiment 1 — successful</td><td>159</td><td>125</td></tr><tr><td>Experiment 2 — successful</td><td>558</td><td>908</td></tr><tr><td>Experiment 1 — rejected</td><td>11,450</td><td>11,062</td></tr><tr><td>Experiment 2 — rejected</td><td>10,971</td><td>9,237</td></tr></tbody></table><p class="sub">Configurations</p><ul class="flist"><li><b>Token Bucket</b> — capacity raised from 100 to 500; refill rate fixed at 1 token/sec.</li><li><b>Sliding Window</b> — request limit raised from 100 to 500; window fixed at 60 seconds.</li></ul><p class="sub">What the results show</p><ul class="flist"><li>Raising token bucket capacity admits a larger burst — successful requests rose from 159 to 558.</li><li>Raising the sliding window limit admits more traffic within the estimated window — successful requests rose from 125 to 908.</li><li>Redis Lua scripts keep the limit state atomic and shared, so concurrent requests never over-admit.</li><li>The <code>429</code> responses confirm excess traffic is being rejected rather than passed through.</li></ul></div></section><section id="next"><h2>What's next</h2><div class="prose"><ul class="flist"><li>Enforce limits globally (DRF throttle or middleware) instead of one endpoint.</li><li>Add a <code>Retry-After</code> for the sliding window path.</li><li>Make the Redis failure mode explicit (fail-open vs fail-closed).</li><li>Export per-client usage metrics for a dashboard.</li><li>Add a test suite and move secrets / <code>DEBUG</code> to environment config.</li></ul></div></section></div><noscript><div class="wrap"><h2>About</h2><p>Afrin S. is a full-stack developer based in Trivandrum, Kerala, working with Python, Django, REST APIs and React.</p><p>This site is a portfolio and blog of database-driven web apps. See <a href="https://github.com/afrinz1">GitHub</a> for the source and <a href="mailto:afrinz2004@gmail.com">email</a> to get in touch.</p></div></noscript></main>
+
+ <aside class="right" aria-label="Site navigation and links">
+  <nav aria-label="Sections"><ol id="nav"><li><a href="/system-design/"><b>01</b>All system design</a></li><li><a href="#" data-scroll="overview"><b>02</b>Overview</a></li><li><a href="#" data-scroll="requirements"><b>03</b>Requirements</a></li><li><a href="#" data-scroll="architecture"><b>04</b>Architecture</a></li><li><a href="#" data-scroll="data-model"><b>05</b>Data model</a></li><li><a href="#" data-scroll="algorithms"><b>06</b>Algorithms</a></li><li><a href="#" data-scroll="api"><b>07</b>API</a></li><li><a href="#" data-scroll="experiments"><b>08</b>Experiments</a></li><li><a href="#" data-scroll="next"><b>09</b>What's next</a></li></ol></nav>
+  <div class="now"><small>Currently learning</small><p id="now">Building backend systems, exploring system design, and sharpening full-stack development skills through hands-on projects.</p></div>
+  <div>
+   <div class="qlinks" id="qlinks"><a href="/assets/Afrin-Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a><a href="https://github.com/afrinz1" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/afrinzero1/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:afrinz2004@gmail.com" rel="noopener">Email</a></div>
+   <p><small>Last updated Dec 2026<br>© 2026 Afrin S.</small></p>
+   <button class="theme" id="theme" type="button">Switch theme</button>
+  </div>
+ </aside>
+</div>
+
+<div class="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><button type="button" class="lb-x">Close</button><figure><div class="lb-img"></div></figure><div class="lb-nav"><button type="button" class="lb-prev">Previous</button><button type="button" class="lb-next">Next</button></div></div>
+<div class="cur" aria-hidden="true"><svg viewBox="0 0 18 24" fill="none"><path d="M1.5 1.5V18.5L6 14.5L9 21.5L12 20.2L9.1 13.4H15Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+<script src="/script.js"></script>
+</body>
+</html>

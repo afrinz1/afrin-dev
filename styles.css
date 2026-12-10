@@ -97,9 +97,9 @@ section+section{border-top:1px dotted var(--mute);padding-top:48px}
 .entry-images{grid-column:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
 .entry-images .fig{width:100%;margin:0}
 .entry-images .thumb{width:100%;aspect-ratio:16/10}
-#screens .prose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#screens .prose .fig{display:block;width:100%;margin:0}
-#screens .prose .thumb{width:100%;aspect-ratio:16/10}
+.prose .shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 0}
+.prose .shots .fig{display:block;width:100%;margin:0}
+.prose .shots .thumb{width:100%;aspect-ratio:16/10}
 #projects .entry>.fig,#achievements .entry>.fig{width:min(420px,100%)}
 #projects .entry>.thumb,#achievements .entry>.thumb,
 #projects .entry>.fig .thumb,#achievements .entry>.fig .thumb{width:100%;aspect-ratio:16/9}
@@ -152,7 +152,7 @@ html.lbo{overflow:hidden}
 }
 @media (max-width:560px){
  .entry,.post{grid-template-columns:1fr}.entry .when,.post .when{padding:0}.entry>.fig,.entry>.entry-images{grid-column:1}
- #screens .prose{grid-template-columns:1fr}
+ .prose .shots{grid-template-columns:1fr}
  .lead{font-size:26px}.ptitle{font-size:26px}
  .contact{grid-template-columns:1fr}
  .facts,.sk{grid-template-columns:76px 1fr;gap:6px 14px}
@@ -182,5 +182,16 @@ html.lbo{overflow:hidden}
 .prose .bl{margin:0 0 8px;padding-left:20px;position:relative}
 .prose .bl::before{content:"\2013";position:absolute;left:0;color:var(--mute)}
 .prose a{word-break:break-all}
+.prose code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:3px}
+.prose .olist{margin:0 0 16px;padding-left:22px;display:grid;gap:8px}
+.prose .tbl{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 16px}
+.prose .tbl th,.prose .tbl td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.prose .tbl th{color:var(--mute);font-weight:400;white-space:nowrap}
+.prose .code{margin:0 0 16px;padding:14px 16px;background:var(--soft);border:1px solid var(--line);overflow-x:auto}
+.prose .code code{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:none;padding:0}
+.prose .fig.wide{display:block;width:100%;margin:20px 0 8px}
+.prose .fig.wide .thumb{width:100%;aspect-ratio:auto}
+.prose .fig.wide .thumb img{height:auto}
+.prose .cap{margin:0 0 24px;font-size:13px;color:var(--mute)}
 .proof{display:block;max-width:100%;margin-top:14px;border:1px solid var(--line)}
 .more{font-size:13px}

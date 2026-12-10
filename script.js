@@ -1,7 +1,7 @@
 
 /* ---------- Content: edit or add items here; every page renders from this ---------- */
 const DATA = {
-  now: "Exploring backend systems, full-stack development, and open-source software.",
+  now: "Building backend systems, exploring system design, and sharpening full-stack development skills through hands-on projects.",
   quickLinks: [
     {label: "Résumé", href: "/assets/Afrin-Resume.pdf"}, {label: "GitHub", href: "https://github.com/afrinz1"},
     {label: "LinkedIn", href: "https://www.linkedin.com/in/afrinzero1/"}, {label: "Email", href: "mailto:afrinz2004@gmail.com"}
@@ -434,12 +434,120 @@ const DATA = {
      body: ["Hmm, what am I going to build today? Guess. Yes, a portfolio. This time with a slight twist (there is no twist): an entire full-stack integrated studio management portfolio.",
       "I’m planning to build it with a proper backend structure and proper models, and hopefully finish it within 1 to 2 weeks. If I don’t pull this off, this post will only be 2 weeks long.",
       "PS: I wrote this myself."]}
+  ],
+  /* System design studies. Each entry renders a list of sections; a section's blocks are either
+     a plain string (paragraph) or an object {t:"h"|"ul"|"ol"|"arch"|"table"|"code"|"fig", ...}. */
+  systemDesign: [
+    {slug: "rate-limiter", title: "Designing a Distributed Rate Limiter", date: "December 2026",
+     kind: "System design / Backend engineering",
+     summary: "An API gateway that enforces per-client rate limits before a request reaches application code — atomic and shared via Redis Lua scripts.",
+     detail: {
+      role: "Solo — design, backend, infrastructure",
+      stack: "Django + DRF, PostgreSQL, Redis (atomic Lua scripts), SimpleJWT",
+      sections: [
+       {id: "overview", label: "Overview", blocks: [
+         "Gatekeeper is an API gateway that enforces per-client rate limits before a request reaches application code. It stops a single misbehaving client — a runaway loop, a scraper, or abuse — from consuming capacity the other clients depend on.",
+         "Clients authenticate with an API key and get their rate-limit status back in every response. The design goal was to make the limit decision **atomic and shared**: correct under concurrent traffic and consistent across workers."
+       ]},
+       {id: "requirements", label: "Requirements", blocks: [
+         {t: "ul", v: [
+           "API key authentication via `X-API-KEY`, with JWT login for the dashboard.",
+           "A per-client rate-limit policy, choosing one of two algorithms.",
+           "Rate-limit status returned as response headers; `429` when exceeded.",
+           "Atomic, shared state (no race between read and write).",
+           "Low latency — one Redis round-trip on the hot path.",
+           "Idle state expires; a missing or inactive policy never breaks a request."
+         ]}
+       ]},
+       {id: "architecture", label: "Architecture", blocks: [
+         {t: "arch", layers: [
+           {name: "`clients` app", role: "users, JWT login, API key issue / hashing / auth."},
+           {name: "`policy` app", role: "rate-limit policy, limiter service, the two algorithms."},
+           {name: "PostgreSQL", role: "durable data: users, API keys, policies."},
+           {name: "Redis", role: "ephemeral limiter counters, updated by atomic Lua scripts."}
+         ]},
+         {t: "fig", src: "/assets/images/system-design/rate-limiter/gatekeeper-architecture.webp",
+          caption: "Figure 1 — client → API key auth → policy service → Redis Lua → response."},
+         {t: "h", v: "Request flow"},
+         {t: "ol", v: [
+           "Request arrives with an API key.",
+           "Auth resolves the key to a user (invalid/missing → `401`).",
+           "The policy for that user is loaded. Missing or inactive → allow, no headers.",
+           "The limiter runs one atomic Lua script in Redis: read → refill → decide → write.",
+           "The result becomes response headers and a `200` or `429`."
+         ]}
+       ]},
+       {id: "data-model", label: "Data model", blocks: [
+         {t: "h", v: "PostgreSQL (durable)"},
+         {t: "ul", v: [
+           "**User** — the account.",
+           "**APIKey** — `key_hash` (SHA-256), `prefix`, `is_active`, `expires_at`. The raw key is never stored.",
+           "**RateLimitPolicy** — algorithm, its parameters, `is_active`."
+         ]},
+         {t: "h", v: "Redis (ephemeral)"},
+         {t: "ul", v: [
+           "One key per client + policy, holding the limiter's small state. Every key carries a TTL, so idle clients leave nothing behind."
+         ]},
+         "Policy is read rarely and must be durable, so it lives in Postgres. Limiter state is written on every request, is worthless seconds later, and must be shared and atomic — which is what Redis is for."
+       ]},
+       {id: "algorithms", label: "Algorithms", blocks: [
+         "**Token Bucket** — a bucket holds up to `capacity` tokens and refills at `refill_rate` per second. Each request takes a token; an empty bucket is rejected. Allows short bursts while enforcing a steady average rate.",
+         "**Sliding Window Counter** — tracks the count in the current and previous windows and weights the previous one by how far the current window has advanced. Smooths the boundary spike a plain fixed window allows, using constant memory (two counters) rather than storing individual requests."
+       ]},
+       {id: "api", label: "API", blocks: [
+         "Requests use `Authorization: Bearer <jwt>`, except the rate-limited endpoint, which uses `X-API-KEY`.",
+         {t: "table", head: ["Method", "Path", "Purpose"], rows: [
+           ["POST", "`/api/clients/register/`", "Create a user"],
+           ["POST", "`/api/clients/login/`", "Obtain JWT"],
+           ["GET / POST", "`/api/clients/keys/`", "List / create API keys"],
+           ["GET", "`/api/policy/test-rate-limit/`", "Rate-limited endpoint"]
+         ]},
+         "Rate-limited responses include:",
+         {t: "code", v: "X-RateLimit-Limit: 20\nX-RateLimit-Remaining: 7\nRetry-After: 2          # only on 429"},
+         "Status codes: `200` allowed · `401` bad key · `429` limited."
+       ]},
+       {id: "experiments", label: "Experiments", blocks: [
+         "Tested with **Locust** against a live Django + Redis backend, same API key for both algorithms under concurrent traffic.",
+         {t: "fig", src: "/assets/images/system-design/rate-limiter/locust-sliding-window.webp",
+          caption: "Figure 2 — Load test at ~20 requests/sec (sliding window, 1-second window, limit 20 requests). Request rate stays under 20/s."},
+         {t: "h", v: "Results"},
+         {t: "table", head: ["Metric", "Token Bucket", "Sliding Window"], rows: [
+           ["Experiment 1 — successful", "159", "125"],
+           ["Experiment 2 — successful", "558", "908"],
+           ["Experiment 1 — rejected", "11,450", "11,062"],
+           ["Experiment 2 — rejected", "10,971", "9,237"]
+         ]},
+         {t: "h", v: "Configurations"},
+         {t: "ul", v: [
+           "**Token Bucket** — capacity raised from 100 to 500; refill rate fixed at 1 token/sec.",
+           "**Sliding Window** — request limit raised from 100 to 500; window fixed at 60 seconds."
+         ]},
+         {t: "h", v: "What the results show"},
+         {t: "ul", v: [
+           "Raising token bucket capacity admits a larger burst — successful requests rose from 159 to 558.",
+           "Raising the sliding window limit admits more traffic within the estimated window — successful requests rose from 125 to 908.",
+           "Redis Lua scripts keep the limit state atomic and shared, so concurrent requests never over-admit.",
+           "The `429` responses confirm excess traffic is being rejected rather than passed through."
+         ]}
+       ]},
+       {id: "next", label: "What's next", blocks: [
+         {t: "ul", v: [
+           "Enforce limits globally (DRF throttle or middleware) instead of one endpoint.",
+           "Add a `Retry-After` for the sliding window path.",
+           "Make the Redis failure mode explicit (fail-open vs fail-closed).",
+           "Export per-client usage metrics for a dashboard.",
+           "Add a test suite and move secrets / `DEBUG` to environment config."
+         ]}
+       ]}
+      ]
+     }}
   ]
 };
 const SECTIONS = [
   {id: "introduction", label: "Introduction"}, {id: "projects", label: "Selected projects"},
+  {id: "system-design", label: "System design", link: "/system-design/"},
   {id: "experience", label: "Experience"}, {id: "education", label: "Education"},
-  {id: "achievements", label: "Achievements"}, {id: "blog-latest", label: "Blog"}
+  {id: "achievements", label: "Achievements"}, {id: "blog-latest", label: "Blog", link: "/blog/"}
 ];
 
 /* ---------- Components ---------- */
@@ -456,7 +564,7 @@ const Figure = (x, href) => {
   const thumb = href
     ? `<a class="thumb${o.portrait ? " portrait" : ""}" href="${esc(href)}" aria-label="Open project details">${image}</a>`
     : `<button type="button" class="thumb${o.portrait ? " portrait" : ""}" data-src="${esc(o.src||"")}" data-cap="${esc(c)}" aria-label="View image${c ? ": "+esc(c) : ""}">${image}</button>`;
-  return `<figure class="fig">${thumb}</figure>`;
+  return `<figure class="fig${o.wide ? " wide" : ""}">${thumb}</figure>`;
 };
 const Entry = e => { const h = e.href || (e.slug ? "/projects/"+e.slug+"/" : "");
   return `<article class="entry"><div class="when">${esc(e.date||"")}</div><div>
@@ -468,44 +576,71 @@ const Entry = e => { const h = e.href || (e.slug ? "/projects/"+e.slug+"/" : "")
   ${e.images && e.images.length ? `<div class="entry-images">${e.images.map(image => Figure(image)).join("")}</div>` : ""}
   ${e.image ? Figure({src: e.image, caption: "Proof"}) : ""}</article>`; };
 const PostItem = p => `<article class="post"><span class="when">${esc(p.date)}</span><div><h3><a href="/blog/${p.slug}/">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div></article>`;
+const DesignItem = p => `<article class="post"><span class="when">${esc(p.date)}</span><div><h3><a href="/system-design/${p.slug}/">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p></div></article>`;
 const clip = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 const rich = t => esc(t).replace(/https:\/\/[^\s<]+/g, u => `<a href="${u}" rel="noopener">${u}</a>`);
 const bracket = s => s.startsWith("[") ? `<p class="todo">${esc(s)}</p>` : `<p>${esc(s)}</p>`;
 const flist = a => `<ul class="flist">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const para = t => String(t).startsWith("[") ? `<p class="todo">${esc(t)}</p>` : `<p>${inline(t)}</p>`;
+const tableBlock = t => `<table class="tbl"><thead><tr>${t.head.map(h=>`<th>${inline(h)}</th>`).join("")}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(c=>`<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 const groupList = o => Object.entries(o).map(([t,a]) => a && a.length ? `<p class="sub">${esc(t)}</p>${flist(a)}` : "").join("");
 const lessonsBlock = d => {
   const head = d.decisions ? (Array.isArray(d.decisions) ? flist(d.decisions) : typeof d.decisions === "object" ? groupList(d.decisions) : bracket(d.decisions)) : "";
   const g = (t,a) => a && a.length ? `<p class="sub">${esc(t)}</p>${flist(a)}` : "";
   return head + (d.lessons ? g("What broke, and how it got fixed", d.lessons.resolved) + g("Still open", d.lessons.open) : "");
 };
-const archBlock = a => (a.note ? `<p>${esc(a.note)}</p>` : "") + `<ul class="arch">${(a.layers||[]).map(l=>`<li><b>${esc(l.name)}</b><span>${esc(l.role)}</span></li>`).join("")}</ul>`;
+const archBlock = a => (a.note ? `<p>${inline(a.note)}</p>` : "") + `<ul class="arch">${(a.layers||[]).map(l=>`<li><b>${inline(l.name)}</b><span>${inline(l.role)}</span></li>`).join("")}</ul>`;
+const blocks = bs => bs.map(b => {
+  if(typeof b === "string") return para(b);
+  switch(b.t){
+    case "h":     return `<p class="sub">${inline(b.v)}</p>`;
+    case "ul":    return `<ul class="flist">${b.v.map(x=>`<li${String(x).startsWith("[")?' class="todo"':""}>${inline(x)}</li>`).join("")}</ul>`;
+    case "ol":    return `<ol class="olist">${b.v.map(x=>`<li>${inline(x)}</li>`).join("")}</ol>`;
+    case "arch":  return archBlock(b);
+    case "table": return tableBlock(b);
+    case "code":  return `<pre class="code"><code>${esc(b.v)}</code></pre>`;
+    case "fig":   return Figure({src:b.src, caption:b.caption, wide:true}) + (b.caption ? `<p class="cap">${inline(b.caption)}</p>` : "");
+    default:      return para(b.v || "");
+  }
+}).join("");
 
 function homeView(){
   const b = {
     introduction: `<p class="lead">${esc(DATA.intro.lead)}</p><p>${esc(DATA.intro.body)}</p>
       <dl class="sk">${Object.entries(DATA.intro.skills).map(([g,l])=>`<dt>${esc(g)}</dt><dd>${l.map(esc).join(", ")}</dd>`).join("")}</dl>`,
-    projects: DATA.projects.map(Entry).join(""),
+    projects: DATA.projects.slice(0,3).map(Entry).join("") + `<p class="more"><a href="/projects/">All projects</a></p>`,
     experience: DATA.experience.map(x => Entry({...x, href: "#experience-"+x.slug, cta: "Read more"})).join(""),
     education: DATA.education.map(Entry).join(""),
     achievements: DATA.achievements.map(Entry).join(""),
+    "system-design": DATA.systemDesign.slice(0,2).map(DesignItem).join("") + `<p class="more"><a href="/system-design/">All system design</a></p>`,
     "blog-latest": DATA.blog.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="/blog/">Read the blog</a></p>`
   };
   return {title: "Afrin S. — Full-Stack Developer", html: SECTIONS.map((s,i)=>Section(s,i,b[s.id])).join(""),
     desc: "Afrin S., full-stack developer (Python, Django, React) based in Trivandrum, Kerala. Portfolio and blog.",
     image: "/assets/logo.png",
-    nav: SECTIONS.map(s => s.id==="blog-latest" ? {label:"Blog", href:"/blog/"} : {label:s.label, scroll:s.id})};
+    nav: SECTIONS.map(s => s.link ? {label:s.label, href:s.link} : {label:s.label, scroll:s.id})};
+}
+const ProjectItem = p => `<article class="post"><span class="when">${esc(p.date)}</span><div><h3><a href="/projects/${p.slug}/">${esc(p.title)}</a></h3><p>${esc(clip(p.text, 150))}</p></div></article>`;
+function projectsView(){
+  const items = DATA.projects.map(p=>({label:p.title, href:"/projects/"+p.slug+"/"}));
+  return {title: "Projects — Afrin S.", html: `<a class="back" href="/">Back to home</a>` +
+    Section({id:"entries",label:"Projects"},0,DATA.projects.map(ProjectItem).join("")),
+    desc: "Projects by Afrin S.: full-stack builds covering Django and DRF backends, authentication, relational databases and React front ends.",
+    image: "/assets/logo.png",
+    nav: [{label:"Home", href:"/"}, {label:"All projects", href:"/projects/"}].concat(items)};
 }
 function projectView(p){
   const d = p.detail;
   const nextBody = d.next ? (Array.isArray(d.next) ? flist(d.next) : groupList(d.next)) : "";
+  const shots = d.shots && d.shots.length ? `<div class="shots">${d.shots.map(image => Figure(image)).join("")}</div>` : "";
   const secs = [
-    {id:"overview",label:"Overview",b:d.overview.map(bracket).join("")},
+    {id:"overview",label:"Overview",b:d.overview.map(bracket).join("") + shots},
     {id:"features",label:"What it does",b:flist(d.features)},
     {id:"build",label:"How it’s built",b:d.build.map(bracket).join("") + (d.backend ? flist(d.backend) : "")},
     d.architecture ? {id:"architecture",label:"Architecture",b:archBlock(d.architecture)} : null,
     {id:"decisions",label:d.decisionsLabel||"Decisions and lessons",b:lessonsBlock(d)},
-    d.next ? {id:"next",label:"What’s next",b:nextBody} : null,
-    {id:"screens",label:"Screenshots",b:d.shots.map(image => Figure(image)).join("")}
+    d.next ? {id:"next",label:"What’s next",b:nextBody} : null
   ].filter(Boolean);
   const head = `<a class="back" href="/#projects">Back to projects</a><h1 class="ptitle">${esc(p.title)}</h1>${linkList(p.links)}
     <dl class="facts"><dt>Type</dt><dd>${esc(p.kind)}</dd><dt>Role</dt><dd>${esc(d.role)}</dd><dt>Timeline</dt><dd>${esc(p.date)}</dd><dt>Stack</dt><dd>${esc(p.stack)}</dd></dl>`;
@@ -543,10 +678,27 @@ function experienceView(x){
     desc: clip(x.text || ""), image: "/assets/logo.png",
     nav: [{label:"All experience", href:"/#experience"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
 }
+function designListView(){
+  const items = DATA.systemDesign.map(p=>({label:p.title, href:"/system-design/"+p.slug+"/"}));
+  return {title: "System design — Afrin S.", html: `<a class="back" href="/">Back to home</a>` +
+    Section({id:"entries",label:"System design"},0,DATA.systemDesign.map(DesignItem).join("")),
+    desc: "System design studies by Afrin S.: written breakdowns of how systems are put together, each paired with a small runnable build.",
+    image: "/assets/logo.png",
+    nav: [{label:"Home", href:"/"}, {label:"All topics", href:"/system-design/"}].concat(items)};
+}
+function designView(p){
+  const d = p.detail;
+  const secs = (d.sections || []).map(s => ({id:s.id, label:s.label, b:blocks(s.blocks || [])}));
+  const head = `<a class="back" href="/system-design/">Back to system design</a><h1 class="ptitle">${esc(p.title)}</h1>${linkList(p.links)}
+    <dl class="facts"><dt>Type</dt><dd>${esc(p.kind)}</dd>${d.role?`<dt>Role</dt><dd>${esc(d.role)}</dd>`:""}<dt>Timeline</dt><dd>${esc(p.date)}</dd>${d.stack?`<dt>Stack</dt><dd>${esc(d.stack)}</dd>`:""}</dl>`;
+  return {title: p.title+" — Afrin S.", html: head + secs.map((s,i)=>Section(s,i,`<div class="prose">${s.b}</div>`)).join(""),
+    desc: clip(p.summary || p.kind), image: "/assets/logo.png",
+    nav: [{label:"All system design", href:"/system-design/"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
+}
 
 /* ---------- Exports used by build.js to prerender routes ---------- */
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { DATA, SECTIONS, homeView, projectView, experienceView, blogView, postView, esc };
+  module.exports = { DATA, SECTIONS, homeView, projectsView, projectView, experienceView, blogView, postView, designListView, designView, esc };
 }
 
 /* ---------- Router and behaviour (browser only) ---------- */
@@ -622,7 +774,9 @@ function markNav(){
 function route(){
   const path = normPath(location.pathname), h = location.hash.slice(1);
   let key = "home", v = null, m;
-  if((m = path.match(/^\/projects\/([^\/]+)\/?$/))){
+  if(/^\/projects\/?$/.test(path)){
+    key = "projects"; v = projectsView();
+  } else if((m = path.match(/^\/projects\/([^\/]+)\/?$/))){
     const p = DATA.projects.find(x => x.slug === decodeURIComponent(m[1]));
     if(p){ key = "project/"+p.slug; v = projectView(p); }
   } else if((m = path.match(/^\/blog\/([^\/]+)\/?$/))){
@@ -630,6 +784,11 @@ function route(){
     if(p){ key = "post/"+p.slug; v = postView(p); }
   } else if(/^\/blog\/?$/.test(path)){
     key = "blog"; v = blogView();
+  } else if((m = path.match(/^\/system-design\/([^\/]+)\/?$/))){
+    const p = DATA.systemDesign.find(x => x.slug === decodeURIComponent(m[1]));
+    if(p){ key = "design/"+p.slug; v = designView(p); }
+  } else if(/^\/system-design\/?$/.test(path)){
+    key = "design"; v = designListView();
   } else {
     const ex = DATA.experience.find(x => "experience-"+x.slug === h);
     if(ex){ key = "experience/"+ex.slug; v = experienceView(ex); }

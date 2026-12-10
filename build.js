@@ -1,12 +1,14 @@
 "use strict";
-/* Prerenders per-route pages from script.js so every project and blog post is a
-   real, indexable, shareable URL with its own <head>. Run: node build.js
+/* Prerenders per-route pages from script.js so every project, blog post and
+   system design study is a real, indexable, shareable URL with its own <head>.
+   Run: node build.js
    Generated: index.html, blog/index.html, blog/<slug>/index.html,
-   projects/<slug>/index.html, sitemap.xml. afrin-portfolio.html is the shell
+   projects/<slug>/index.html, system-design/index.html,
+   system-design/<slug>/index.html, sitemap.xml. afrin-portfolio.html is the shell
    template that this script reads (it is not served). */
 const fs = require("fs");
 const path = require("path");
-const { DATA, homeView, projectView, blogView, postView, esc } = require("./script.js");
+const { DATA, homeView, projectsView, projectView, blogView, postView, designListView, designView, esc } = require("./script.js");
 
 const ROOT = __dirname;
 const ORIGIN = "https://afrin-dev.vercel.app";
@@ -100,6 +102,21 @@ write("index.html", page({
   ogType: "website", jsonld: PERSON, nav: home.nav, content: home.html, home: true
 }));
 
+/* ---------- Projects index ---------- */
+const projects = projectsView();
+write(path.join("projects", "index.html"), page({
+  url: ORIGIN + "/projects/", title: projects.title, desc: projects.desc, image: ORIGIN + projects.image, ogType: "website",
+  jsonld: {
+    "@context": "https://schema.org", "@type": "CollectionPage", name: "Projects — Afrin S.",
+    description: projects.desc, url: ORIGIN + "/projects/",
+    author: { "@type": "Person", name: "Afrin S.", url: ORIGIN + "/" },
+    hasPart: DATA.projects.map(p => ({
+      "@type": "CreativeWork", name: p.title, description: p.text, url: ORIGIN + "/projects/" + p.slug + "/"
+    }))
+  },
+  nav: projects.nav, content: projects.html
+}));
+
 /* ---------- Projects ---------- */
 DATA.projects.forEach(p => {
   const v = projectView(p), url = ORIGIN + "/projects/" + p.slug + "/";
@@ -144,10 +161,34 @@ DATA.blog.forEach(p => {
   }));
 });
 
+/* ---------- System design ---------- */
+const design = designListView();
+write(path.join("system-design", "index.html"), page({
+  url: ORIGIN + "/system-design/", title: design.title, desc: design.desc, image: ORIGIN + design.image, ogType: "website",
+  jsonld: {
+    "@context": "https://schema.org", "@type": "CollectionPage", name: "System design — Afrin S.",
+    description: design.desc, url: ORIGIN + "/system-design/",
+    author: { "@type": "Person", name: "Afrin S.", url: ORIGIN + "/" }
+  },
+  nav: design.nav, content: design.html
+}));
+DATA.systemDesign.forEach(p => {
+  const v = designView(p), url = ORIGIN + "/system-design/" + p.slug + "/";
+  write(path.join("system-design", p.slug, "index.html"), page({
+    url, title: v.title, desc: v.desc, image: ORIGIN + v.image, ogType: "article",
+    jsonld: {
+      "@context": "https://schema.org", "@type": "TechArticle", headline: p.title, description: v.desc, url,
+      mainEntityOfPage: url, author: { "@type": "Person", name: "Afrin S.", url: ORIGIN + "/" }
+    },
+    nav: v.nav, content: v.html
+  }));
+});
+
 /* ---------- Sitemap ---------- */
-const urls = [{ loc: "/", pri: "1.0" }, { loc: "/blog/", pri: "0.8" }]
+const urls = [{ loc: "/", pri: "1.0" }, { loc: "/projects/", pri: "0.8" }, { loc: "/blog/", pri: "0.8" }, { loc: "/system-design/", pri: "0.8" }]
   .concat(DATA.projects.map(p => ({ loc: "/projects/" + p.slug + "/", pri: "0.8" })))
-  .concat(DATA.blog.map(p => ({ loc: "/blog/" + p.slug + "/", pri: "0.6" })));
+  .concat(DATA.blog.map(p => ({ loc: "/blog/" + p.slug + "/", pri: "0.6" })))
+  .concat(DATA.systemDesign.map(p => ({ loc: "/system-design/" + p.slug + "/", pri: "0.6" })));
 const today = new Date().toISOString().slice(0, 10);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
