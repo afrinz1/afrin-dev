@@ -441,6 +441,7 @@ const DATA = {
     {slug: "rate-limiter", title: "Designing a Distributed Rate Limiter", date: "December 2026",
      kind: "System design / Backend engineering",
      summary: "An API gateway that enforces per-client rate limits before a request reaches application code — atomic and shared via Redis Lua scripts.",
+     links: [{label: "Source", href: "https://github.com/afrinz1/rate---limiter-"}],
      detail: {
       role: "Solo — design, backend, infrastructure",
       stack: "Django + DRF, PostgreSQL, Redis (atomic Lua scripts), SimpleJWT",
