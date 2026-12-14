@@ -541,6 +541,72 @@ const DATA = {
          ]}
        ]}
       ]
+     }},
+    {slug: "lru-cache", title: "LRU Cache", date: "December 2026",
+     kind: "System design / Backend engineering",
+     summary: "A bounded cache in front of a slow store, built to make the eviction decision explicit — exact in-process LRU against Redis's sampled approximation.",
+     detail: {
+      role: "Solo — design, backend, infrastructure",
+      stack: "Python (in-process cache), Django + DRF, Redis (native LRU and a manual ZSET + Lua)",
+      sections: [
+       {id: "overview", label: "Overview", blocks: [
+         "The same data gets read over and over, and every read is expensive. Real traffic is skewed: a few keys are hot and most are rare. A small cache absorbs the hot keys and answers most requests without touching the slow store.",
+         "The goal is a bounded cache in front of a slow store — and, more than that, making the eviction decision explicit: which entry leaves when the cache is full, and how that decision is actually made."
+       ]},
+       {id: "requirements", label: "Requirements", blocks: [
+         {t: "ul", v: [
+           "**Functional** — a cache-aside `GET`, a bounded capacity, O(1) get and put, and eviction of the least-recently-used entry.",
+           "**Non-functional** — hit rate under skewed traffic, the latency of a hit versus a miss, and correct recency order.",
+           "**Out of scope for now** — TTL, cross-service consistency, persistence."
+         ]}
+       ]},
+       {id: "architecture", label: "Architecture", blocks: [
+         {t: "arch", layers: [
+           {name: "Rate limiter", role: "outer layer — admits or rejects traffic before anything reaches the cache."},
+           {name: "LRU cache", role: "answers repeated reads from memory; evicts the least-recently-used entry when full."},
+           {name: "Slow store", role: "the origin, read only when the cache misses."}
+         ]},
+         "The cache sits behind a single interface, so the same request path can run against three implementations: in-process, Redis-native, or Redis with a manual exact-LRU structure."
+       ]},
+       {id: "data-model", label: "Data model", blocks: [
+         {t: "ul", v: [
+           "**In-process** — `dict[key → node]` plus a doubly linked list for recency, with sentinel head and tail nodes.",
+           "**Redis native** — `key → value`; recency is Redis's per-object `lru` clock, not a list.",
+           "**Redis manual (exact LRU)** — a ZSET with `score = last access` for recency, plus a string or hash for the values."
+         ]},
+         "The in-process version built here lives in `lru_cache.py`."
+       ]},
+       {id: "algorithms", label: "Algorithms", blocks: [
+         "**Exact LRU** — a dict plus a doubly linked list: unlink and push to the front on access, evict the tail. O(1) for both get and put. See `lru_cache.py`.",
+         "**Redis approximate LRU** — sample `maxmemory-samples` keys and evict the one with the oldest clock. Fast, but lossy.",
+         "**Manual Redis exact LRU** — `ZADD` on a hit, `ZRANGE` and `ZREM` on overflow, made atomic with Lua.",
+         "The tradeoff between exact and sampled eviction is the core of this section."
+       ]},
+       {id: "api", label: "API", blocks: [
+         {t: "ul", v: [
+           "`GET /product/{id}` — the cache-aside read.",
+           "A strategy and capacity switch, so the same workload can run against any implementation.",
+           "`GET /stats` — hits, misses, hit rate and eviction count, already tracked by the in-process cache, feeding both the UI and the tests."
+         ]}
+       ]},
+       {id: "experiments", label: "Experiments", blocks: [
+         {t: "h", v: "Hit / miss"},
+         {t: "fig", src: "/assets/images/system-design/lru%20cache/img1.png",
+          caption: "Figure 1 — server log: the first pass reports CACHE MISS for each key, the second reports CACHE HIT for the same keys, with the response size unchanged."},
+         {t: "h", v: "Response time, in cache versus not"},
+         {t: "fig", src: "/assets/images/system-design/lru%20cache/img2.png",
+          caption: "Figure 2 — the same endpoint, request by request: 69.29 ms for the first (not in cache), then 5.08 / 4.48 / 3.60 / 3.84 ms once the value is served from cache."},
+         "**Methodology note** — these are low-concurrency measurements against a simulated slow store. They show the cost of a single request, not behaviour under contention."
+       ]},
+       {id: "next", label: "What's next", blocks: [
+         {t: "ul", v: [
+           "**Locust load testing** — a Zipfian key distribution, a fixed number of users for a fixed duration, capturing RPS and p50 / p95 / p99 for hits versus misses.",
+           "**Redis without a limit versus with one** — unbounded against `maxmemory` + `allkeys-lru`, on the same workload.",
+           "A thundering-herd guard for hot-key eviction.",
+           "The rate limiter wired in as the outer layer."
+         ]}
+       ]}
+      ]
      }}
   ]
 };
