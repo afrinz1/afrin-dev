@@ -625,6 +625,7 @@ const linkList = ls => ls && ls.length ? `<div class="links">${ls.map(l => {
   return `<a href="${esc(l.href)}"${ext?' target="_blank" rel="noopener noreferrer"':' rel="noopener"'}>${esc(l.label)}</a>`;
 }).join("")}</div>` : "";
 const Section = (s, i, body) => `<section id="${s.id}"><h2>${esc(s.label)}</h2>${body}</section>`;
+const Banner = () => `<figure class="banner"><img src="/assets/images/afrin/banner.png" width="1584" height="396" fetchpriority="high" decoding="async" alt="Afrin S., full-stack developer — I build the parts you don’t see: schemas, auth, APIs."></figure>`;
 const Figure = (x, href) => {
   const o = typeof x === "string" ? {caption: x.replace(/ (screenshot|photo)$/i, "")} : x, c = o.caption || "";
   const image = o.src ? `<img src="${esc(o.src)}" alt="" loading="lazy">` : "<span>View</span>";
@@ -683,7 +684,7 @@ function homeView(){
     "system-design": DATA.systemDesign.slice(0,2).map(DesignItem).join("") + `<p class="more"><a href="/system-design/">All system design</a></p>`,
     "blog-latest": DATA.blog.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="/blog/">Read the blog</a></p>`
   };
-  return {title: "Afrin S. — Full-Stack Developer", html: SECTIONS.map((s,i)=>Section(s,i,b[s.id])).join(""),
+  return {title: "Afrin S. — Full-Stack Developer", html: Banner() + SECTIONS.map((s,i)=>Section(s,i,b[s.id])).join(""),
     desc: "Afrin S., full-stack developer (Python, Django, React) based in Trivandrum, Kerala. Portfolio and blog.",
     image: "/assets/logo.png",
     nav: SECTIONS.map(s => s.link ? {label:s.label, href:s.link} : {label:s.label, scroll:s.id})};
