@@ -543,11 +543,11 @@ const DATA = {
       ]
      }},
     {slug: "lru-cache", title: "LRU Cache", date: "December 2026",
-     kind: "System design / Backend engineering",
+     kind: "Backend engineering",
      summary: "A bounded cache in front of a slow store, built to make the eviction decision explicit — exact in-process LRU against Redis's sampled approximation.",
      detail: {
-      role: "Solo — design, backend, infrastructure",
-      stack: "Python (in-process cache), Django + DRF, Redis (native LRU and a manual ZSET + Lua)",
+      role: "Solo — backend, infrastructure",
+      stack: "Python (in-process cache), Django + DRF, Redis (native LRU eviction)",
       sections: [
        {id: "overview", label: "Overview", blocks: [
          "The same data gets read over and over, and every read is expensive. Real traffic is skewed: a few keys are hot and most are rare. A small cache absorbs the hot keys and answers most requests without touching the slow store.",
