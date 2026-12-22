@@ -607,6 +607,53 @@ const DATA = {
          ]}
        ]}
       ]
+     }},
+    {slug: "consistent-hashing", title: "Consistent Hashing", date: "December 2026",
+     kind: "Backend engineering",
+     summary: "A hash ring whose key mappings survive server changes — adding a cache node moves only that node's share of keys, not the whole fleet.",
+     detail: {
+      role: "Solo — implementation, tests, write-up",
+      stack: "Python, MD5, bisect, unittest",
+      sections: [
+       {id: "overview", label: "Overview", blocks: [
+         "When you add or remove a cache server, where do the keys go? The obvious answer, `hash(key) % N`, falls apart the moment N changes: nearly every key's owner changes with it, so adding one server to a warm cache invalidates almost the whole thing at once.",
+         "The goal here is the opposite — a mapping where adding a node moves only that node's share of keys and leaves every other key exactly where it was. This build is a self-contained simulation: no real servers and no data movement, just where every key lands before and after a change."
+       ]},
+       {id: "requirements", label: "Requirements", blocks: [
+         {t: "ul", v: [
+           "**Stable hashing** — the same key produces the same number in every process and on every machine.",
+           "**Minimal movement** — adding or removing a node moves roughly `1/N` of keys, and only to or from that node.",
+           "**Balance** — no node should hold an unfair share, and a heavier node can be given a larger one."
+         ]}
+       ]},
+       {id: "algorithms", label: "Algorithms", blocks: [
+         "**`hash(key) % N`** — the baseline. Every key's owner is a function of N, so changing N re-maps almost everything: 79.6% of 10,000 keys in the run below.",
+         "**The hash ring** — hash node identifiers and keys onto the same circle; a key belongs to the first node clockwise from it. Adding a node only takes over the arc it lands in, which is why movement drops to ~17% in the same test.",
+         "**Virtual nodes** — a single position per node leaves the arcs wildly uneven (a 3.18x spread below). Many positions per node smooth them out, approaching 1.04x at 1,000 virtual nodes."
+       ]},
+       {id: "experiments", label: "Experiments", blocks: [
+         "The demo is deterministic: 10,000 keys over 4 cache servers, then a fifth is added. Three parts, each answering one question.",
+         {t: "h", v: "Simulation — 10,000 keys over 4 cache servers, then one more is added"},
+         {t: "code", v: "[1/3] Why not Python's built-in hash()? Same key, two processes:\n      PYTHONHASHSEED=1: hash('user:42') % 4 = 1\n      PYTHONHASHSEED=2: hash('user:42') % 4 = 2\n      Each process salts str hashes differently, so two app servers would disagree\n      about where a key lives. This chapter uses MD5 instead: same answer everywhere.\n\n[2/3] Add server number 5. How many keys now live somewhere else?\n      method                    keys moved    share\n      hash(key) % N                  7,960    79.6%\n      hash ring, 100 vnodes          1,656    16.6%\n      The ideal is 1/5 = 20%. Of the ring's moved keys, 1,656 went to the new server\n      and 0 moved between old servers.\n\n[3/3] Why virtual nodes? Keys per server (5 servers, ideal 2,000 each):\n      vnodes/server     fewest    most  most / ideal\n      1                      7   6,369         3.18x\n      10                   929   3,001         1.50x\n      100                1,656   2,347         1.17x\n      1000               1,925   2,082         1.04x"},
+         /* To show this run as a screenshot instead, drop the image at
+            /assets/images/system-design/consistent-hashing/output.png and uncomment:
+         {t: "fig", src: "/assets/images/system-design/consistent-hashing/output.png",
+          caption: "Figure 1 — the demo's three-part output: hash stability, keys moved, and the virtual-node sweep."},
+         */
+         {t: "h", v: "What the numbers show"},
+         {t: "ul", v: [
+           "**Python's `hash()` cannot be used here.** Two processes with different `PYTHONHASHSEED` values disagree about where `user:42` lives, which is why the chapter uses MD5: a fixed hash gives every process the same answer.",
+           "**Adding a fifth server moves 79.6% of keys under `hash % N` but only 16.6% on the ring** (ideal `1/5` = 20%), and every moved key went to the new server. **Virtual nodes are what make the balance usable** — the busiest server drops from 3.18x its fair share at one position per node to 1.04x at 1,000."
+         ]},
+         "**Methodology note** — a deterministic key-mapping simulation over 10,000 keys. It reports where keys land, not throughput or latency, and no real servers or network are involved."
+       ]},
+       {id: "next", label: "What's next", blocks: [
+         {t: "ul", v: [
+           "Wire the ring into the LRU cache, so it runs against sharded nodes rather than one.",
+           "Test node removal and recovery under a real workload, not just a simulated one."
+         ]}
+       ]}
+      ]
      }}
   ]
 };
