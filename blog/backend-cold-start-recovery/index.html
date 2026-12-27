@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backend Cold-Start Recovery — Afrin S.</title>
+<meta name="description" content="Treating a sleeping Railway backend and its database as a temporary readiness issue, not a generic server error.">
+<link rel="canonical" href="https://afrin-dev.vercel.app/blog/backend-cold-start-recovery/">
+<meta name="theme-color" content="#F7F6F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1D1B" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Afrin S.">
+<meta property="og:title" content="Backend Cold-Start Recovery — Afrin S.">
+<meta property="og:description" content="Treating a sleeping Railway backend and its database as a temporary readiness issue, not a generic server error.">
+<meta property="og:url" content="https://afrin-dev.vercel.app/blog/backend-cold-start-recovery/">
+<meta property="og:image" content="https://afrin-dev.vercel.app/assets/logo.png">
+<meta property="og:image:alt" content="Afrin S.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Backend Cold-Start Recovery — Afrin S.">
+<meta name="twitter:description" content="Treating a sleeping Railway backend and its database as a temporary readiness issue, not a generic server error.">
+<meta name="twitter:image" content="https://afrin-dev.vercel.app/assets/logo.png">
+<link rel="icon" href="/assets/logo.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":"Backend Cold-Start Recovery","description":"Treating a sleeping Railway backend and its database as a temporary readiness issue, not a generic server error.","url":"https://afrin-dev.vercel.app/blog/backend-cold-start-recovery/","mainEntityOfPage":"https://afrin-dev.vercel.app/blog/backend-cold-start-recovery/","author":{"@type":"Person","name":"Afrin S.","url":"https://afrin-dev.vercel.app/"},"publisher":{"@type":"Person","name":"Afrin S."},"image":"https://afrin-dev.vercel.app/assets/logo.png","datePublished":"2026-12"}
+</script>
+</head>
+<body>
+<a class="skip" href="#scroller">Skip to content</a>
+<div class="loader" style="display:none" aria-hidden="true"><div class="ld"><span>Afrin S.</span><em>Full-Stack Developer</em></div><i class="t"></i><i class="r"></i><i class="bt"></i><i class="l"></i></div>
+<div class="app">
+ <aside class="left" aria-label="Profile">
+  <div class="avatar"><img src="/assets/images/afrin/afrin.webp" alt="Afrin S."></div>
+  <div>
+   <h1 class="name"><a href="/#introduction" style="text-decoration:none">Afrin S.</a></h1>
+   <p class="title">Full-Stack Developer<br>Python / Django / React</p>
+  </div>
+  <p class="bio">Building database-driven web apps, one API at a time.</p>
+  <p class="status">Open to full-time roles</p>
+  <ul class="contact">
+   <li><span>Email</span><br><a href="mailto:afrinz2004@gmail.com">afrinz2004@gmail.com</a></li>
+   <li><span>Phone</span><br><a href="tel:+919645756332">+91 9645756332</a></li>
+   <li><span>Location</span><br>Trivandrum, Kerala</li>
+   <li><a href="https://github.com/afrinz1" rel="noopener" target="_blank">GitHub</a> &nbsp; <a href="https://www.linkedin.com/in/afrinzero1/" rel="noopener" target="_blank">LinkedIn</a></li>
+  </ul>
+ </aside>
+
+ <main id="scroller" tabindex="-1"><div class="wrap" id="content"><a class="back" href="/blog/">Back to blog</a><h1 class="ptitle">Backend Cold-Start Recovery</h1>
+    <p class="meta" style="margin:8px 0 32px">Dec 2026</p><div class="prose"><p>Railway's free tier can put a deployment to sleep after a period without activity. When it starts waking back up, requests that depend on PostgreSQL can fail because the database isn't ready yet.</p><p>Instead of treating that as a generic server error, I built a readiness-based recovery mechanism across the backend and the frontend.</p><p class="sub">1. Backend: liveness vs readiness</p><p>Previously, when PostgreSQL was unavailable, Django raised an <code>OperationalError</code>, and the client got a 500 Internal Server Error.</p><p>I updated the custom DRF exception handler to catch database-related errors and return <b>503 Service Unavailable</b> instead, with a message saying the service is starting up.</p><p>I also added two health-check endpoints:</p><p class="bl"><code>/health/</code> — checks whether Django is running. Returns 200 without querying the database.</p><p class="bl"><code>/health/db/</code> — runs a lightweight <code>SELECT 1</code> to verify database connectivity. Returns 200 if it works, 503 otherwise.</p><p>The point is to separate application liveness from actual service readiness.</p><p class="sub">2. Frontend: detecting an unavailable backend</p><p>When an API request gets a 502/503, or hits a real network failure or timeout, the frontend treats it as a possible startup issue.</p><p>A global <code>BackendStatusOverlay</code> appears with a <b>“Waking up the server”</b> message, a loading indicator, retry attempts and a live countdown.</p><p>Normal 4xx responses — 401, 403, 404 — don't trigger any of this.</p><p class="sub">3. Automatic recovery</p><p>The frontend starts checking <code>/health/db/</code> at progressively increasing intervals:</p><p><code>[0, 1.5s, 3s, 6s, 10s, 15s, 20s, 30s]</code></p><p>Recovery is capped at 12 attempts, roughly 3.5 minutes in total. It can end two ways:</p><p class="bl"><b>Recovery works:</b> once PostgreSQL is available, the original failed GET request is replayed once. The data loads and the overlay disappears, with no page refresh.</p><p class="bl"><b>Recovery fails:</b> after 12 attempts it stops probing and switches to an offline state. The user gets a manual <b>“Try again”</b> button to start another cycle, and a successful recovery reloads the page to fetch fresh data.</p><p class="sub">4. Edge cases</p><p>A few safeguards were what made this actually reliable:</p><p class="bl"><b>Single recovery loop</b> — several failed requests share one recovery process instead of each starting its own retry loop.</p><p class="bl"><b>Bounded retries</b> — recovery stops after 12 attempts, so the probing can't run forever.</p><p class="bl"><b>Safe replay</b> — only GET, HEAD, OPTIONS and TRACE are replayed automatically. POST, PATCH and DELETE are never retried, because the original operation might already have gone through.</p><p class="bl"><b>Cancellations</b> — a request the user cancels isn't mistaken for a backend failure.</p><p class="bl"><b>Timeouts</b> — the AI chatbot keeps its own 120-second timeout, so a slow Gemini response isn't read as a backend that's still starting up.</p><p class="sub">Outcome</p><p>A database outage or a cold start is now handled as a temporary readiness issue rather than a generic server error. The app can notice the backend is unavailable, wait for PostgreSQL to come back, and resume the requests it's allowed to resume — without the user ever touching the refresh button.</p><p>The goal was never to stop the server from sleeping. It was to make the recovery from it seamless.</p></div></div><noscript><div class="wrap"><h2>About</h2><p>Afrin S. is a full-stack developer based in Trivandrum, Kerala, working with Python, Django, REST APIs and React.</p><p>This site is a portfolio and blog of database-driven web apps. See <a href="https://github.com/afrinz1">GitHub</a> for the source and <a href="mailto:afrinz2004@gmail.com">email</a> to get in touch.</p></div></noscript></main>
+
+ <aside class="right" aria-label="Site navigation and links">
+  <nav aria-label="Sections"><ol id="nav"><li><a href="/"><b>01</b>Home</a></li><li><a href="/blog/"><b>02</b>All posts</a></li><li><a href="/blog/backend-cold-start-recovery/" aria-current="true"><b>03</b>Backend Cold-Start Recovery</a></li><li><a href="/blog/it-doesnt-have-to-be-perfect/"><b>04</b>It doesn’t have to be perfect</a></li><li><a href="/blog/migrations-headache/"><b>05</b>Migrations are a headache</a></li><li><a href="/blog/hectic-lab-is-live/"><b>06</b>Hectic Lab is live</a></li><li><a href="/blog/broke-the-ai-chat/"><b>07</b>I broke the AI chat</a></li><li><a href="/blog/deleted-a-migration/"><b>08</b>Deleting a migration</a></li><li><a href="/blog/catching-up/"><b>09</b>Catching up</a></li><li><a href="/blog/amsham-is-live/"><b>10</b>Go send some anonymous messages</a></li><li><a href="/blog/amsham-deployed/"><b>11</b>After way too many failed deployments</a></li><li><a href="/blog/models-and-endpoints/"><b>12</b>Models and endpoints</a></li><li><a href="/blog/six-models/"><b>13</b>Six models</a></li><li><a href="/blog/what-to-build/"><b>14</b>What am I building today?</a></li></ol></nav>
+  <div class="now"><small>Currently learning</small><p id="now">Building backend systems, exploring system design, and sharpening full-stack development skills through hands-on projects.</p></div>
+  <div>
+   <div class="qlinks" id="qlinks"><a href="/assets/Afrin-Resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</a><a href="https://github.com/afrinz1" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.linkedin.com/in/afrinzero1/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:afrinz2004@gmail.com" rel="noopener">Email</a></div>
+   <p><small>Last updated Dec 2026<br>© 2026 Afrin S.</small></p>
+   <button class="theme" id="theme" type="button">Switch theme</button>
+  </div>
+ </aside>
+</div>
+
+<div class="lb" hidden role="dialog" aria-modal="true" aria-label="Image viewer"><button type="button" class="lb-x">Close</button><figure><div class="lb-img"></div></figure><div class="lb-nav"><button type="button" class="lb-prev">Previous</button><button type="button" class="lb-next">Next</button></div></div>
+<div class="cur" aria-hidden="true"><svg viewBox="0 0 18 24" fill="none"><path d="M1.5 1.5V18.5L6 14.5L9 21.5L12 20.2L9.1 13.4H15Z" fill="#000" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+<script src="/script.js"></script>
+</body>
+</html>

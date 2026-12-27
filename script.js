@@ -336,6 +336,33 @@ const DATA = {
     ]}
   ],
   blog: [
+    {slug: "backend-cold-start-recovery", title: "Backend Cold-Start Recovery", date: "Dec 2026",
+     summary: "Treating a sleeping Railway backend and its database as a temporary readiness issue, not a generic server error.",
+     body: [
+      {t: "p", v: "Railway's free tier can put a deployment to sleep after a period without activity. When it starts waking back up, requests that depend on PostgreSQL can fail because the database isn't ready yet."},
+      {t: "p", v: "Instead of treating that as a generic server error, I built a readiness-based recovery mechanism across the backend and the frontend."},
+      {t: "h", v: "1. Backend: liveness vs readiness"},
+      {t: "p", v: "Previously, when PostgreSQL was unavailable, Django raised an `OperationalError`, and the client got a 500 Internal Server Error."},
+      {t: "p", v: "I updated the custom DRF exception handler to catch database-related errors and return **503 Service Unavailable** instead, with a message saying the service is starting up."},
+      {t: "p", v: "I also added two health-check endpoints:"},
+      {t: "ul", v: ["`/health/` — checks whether Django is running. Returns 200 without querying the database.", "`/health/db/` — runs a lightweight `SELECT 1` to verify database connectivity. Returns 200 if it works, 503 otherwise."]},
+      {t: "p", v: "The point is to separate application liveness from actual service readiness."},
+      {t: "h", v: "2. Frontend: detecting an unavailable backend"},
+      {t: "p", v: "When an API request gets a 502/503, or hits a real network failure or timeout, the frontend treats it as a possible startup issue."},
+      {t: "p", v: "A global `BackendStatusOverlay` appears with a **“Waking up the server”** message, a loading indicator, retry attempts and a live countdown."},
+      {t: "p", v: "Normal 4xx responses — 401, 403, 404 — don't trigger any of this."},
+      {t: "h", v: "3. Automatic recovery"},
+      {t: "p", v: "The frontend starts checking `/health/db/` at progressively increasing intervals:"},
+      {t: "p", v: "`[0, 1.5s, 3s, 6s, 10s, 15s, 20s, 30s]`"},
+      {t: "p", v: "Recovery is capped at 12 attempts, roughly 3.5 minutes in total. It can end two ways:"},
+      {t: "ul", v: ["**Recovery works:** once PostgreSQL is available, the original failed GET request is replayed once. The data loads and the overlay disappears, with no page refresh.", "**Recovery fails:** after 12 attempts it stops probing and switches to an offline state. The user gets a manual **“Try again”** button to start another cycle, and a successful recovery reloads the page to fetch fresh data."]},
+      {t: "h", v: "4. Edge cases"},
+      {t: "p", v: "A few safeguards were what made this actually reliable:"},
+      {t: "ul", v: ["**Single recovery loop** — several failed requests share one recovery process instead of each starting its own retry loop.", "**Bounded retries** — recovery stops after 12 attempts, so the probing can't run forever.", "**Safe replay** — only GET, HEAD, OPTIONS and TRACE are replayed automatically. POST, PATCH and DELETE are never retried, because the original operation might already have gone through.", "**Cancellations** — a request the user cancels isn't mistaken for a backend failure.", "**Timeouts** — the AI chatbot keeps its own 120-second timeout, so a slow Gemini response isn't read as a backend that's still starting up."]},
+      {t: "h", v: "Outcome"},
+      {t: "p", v: "A database outage or a cold start is now handled as a temporary readiness issue rather than a generic server error. The app can notice the backend is unavailable, wait for PostgreSQL to come back, and resume the requests it's allowed to resume — without the user ever touching the refresh button."},
+      {t: "p", v: "The goal was never to stop the server from sleeping. It was to make the recovery from it seamless."}
+     ]},
     {slug: "it-doesnt-have-to-be-perfect", title: "It doesn’t have to be perfect", date: "Dec 2026",
      summary: "Stopping the urge to perfect every little thing, and finally building a portfolio that feels like me.",
      body: ["WHAT IF I CHANGE THE COLORS? WHAT IF I REDO THE LAYOUT? WHAT IF I START OVER? So many of these goddamn questions. And I had a few personal portfolios just sitting in the dust.",
@@ -774,7 +801,7 @@ function blogView(){
 function postView(p){
   const posts = DATA.blog.map(x=>({label:x.title, href:"/blog/"+x.slug+"/"}));
   return {title: p.title+" — Afrin S.", html: `<a class="back" href="/blog/">Back to blog</a><h1 class="ptitle">${esc(p.title)}</h1>
-    <p class="meta" style="margin:8px 0 32px">${esc(p.date)}</p><div class="prose">${p.body.map(t=>t.startsWith("• ")?`<p class="bl">${rich(t.slice(2))}</p>`:`<p>${rich(t)}</p>`).join("")}</div>`,
+    <p class="meta" style="margin:8px 0 32px">${esc(p.date)}</p><div class="prose">${p.body.map(t=>typeof t === "string" ? (t.startsWith("• ")?`<p class="bl">${rich(t.slice(2))}</p>`:`<p>${rich(t)}</p>`) : blocks([t])).join("")}</div>`,
     desc: clip(p.summary), image: "/assets/logo.png",
     nav: [{label:"Home", href:"/"}, {label:"All posts", href:"/blog/"}].concat(posts)};
 }
