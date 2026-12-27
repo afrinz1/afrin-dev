@@ -48,7 +48,6 @@
     var all = toNumber(solved.All);
     var stats = [
       { label: "Username", html: userHTML(data.username) },
-      { label: "Global ranking", text: rankText(toNumber(data.ranking)) },
       { label: "Problems solved", text: dash(all) }
     ];
     slot.innerHTML =
@@ -63,10 +62,6 @@
     if (!username) return "\u2014";
     return '<a href="https://leetcode.com/u/' + encodeURIComponent(username) +
       '/" target="_blank" rel="noopener noreferrer">' + esc(username) + "</a>";
-  }
-  function rankText(rank) {
-    if (rank === null) return "\u2014";
-    try { return rank.toLocaleString("en-US"); } catch (_) { return String(rank); }
   }
   function stat(item) {
     var value = item.html !== undefined ? item.html : esc(item.text);
