@@ -8,7 +8,7 @@
    template that this script reads (it is not served). */
 const fs = require("fs");
 const path = require("path");
-const { DATA, homeView, projectsView, projectView, blogView, postView, designListView, designView, esc } = require("./script.js");
+const { DATA, homeView, projectsView, projectView, blogView, postView, designListView, designView, leetcodeView, esc } = require("./script.js");
 
 const ROOT = __dirname;
 const ORIGIN = "https://afrin-dev.vercel.app";
@@ -184,8 +184,20 @@ DATA.systemDesign.forEach(p => {
   }));
 });
 
+/* ---------- LeetCode ---------- */
+const leetcode = leetcodeView();
+write(path.join("leetcode", "index.html"), page({
+  url: ORIGIN + "/leetcode/", title: leetcode.title, desc: leetcode.desc, image: ORIGIN + leetcode.image, ogType: "website",
+  jsonld: {
+    "@context": "https://schema.org", "@type": "WebPage", name: "LeetCode — Afrin S.",
+    description: leetcode.desc, url: ORIGIN + "/leetcode/",
+    author: { "@type": "Person", name: "Afrin S.", url: ORIGIN + "/" }
+  },
+  nav: leetcode.nav, content: leetcode.html
+}));
+
 /* ---------- Sitemap ---------- */
-const urls = [{ loc: "/", pri: "1.0" }, { loc: "/projects/", pri: "0.8" }, { loc: "/blog/", pri: "0.8" }, { loc: "/system-design/", pri: "0.8" }]
+const urls = [{ loc: "/", pri: "1.0" }, { loc: "/projects/", pri: "0.8" }, { loc: "/blog/", pri: "0.8" }, { loc: "/system-design/", pri: "0.8" }, { loc: "/leetcode/", pri: "0.6" }]
   .concat(DATA.projects.map(p => ({ loc: "/projects/" + p.slug + "/", pri: "0.8" })))
   .concat(DATA.blog.map(p => ({ loc: "/blog/" + p.slug + "/", pri: "0.6" })))
   .concat(DATA.systemDesign.map(p => ({ loc: "/system-design/" + p.slug + "/", pri: "0.6" })));

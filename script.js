@@ -688,7 +688,8 @@ const SECTIONS = [
   {id: "introduction", label: "Introduction"}, {id: "projects", label: "Selected projects"},
   {id: "system-design", label: "System design", link: "/system-design/"},
   {id: "experience", label: "Experience"}, {id: "education", label: "Education"},
-  {id: "achievements", label: "Achievements"}, {id: "blog-latest", label: "Blog", link: "/blog/"}
+  {id: "achievements", label: "Achievements"}, {id: "leetcode", label: "LeetCode", link: "/leetcode/"},
+  {id: "blog-latest", label: "Blog", link: "/blog/"}
 ];
 
 /* ---------- Components ---------- */
@@ -756,6 +757,7 @@ function homeView(){
     education: DATA.education.map(Entry).join(""),
     achievements: DATA.achievements.map(Entry).join(""),
     "system-design": DATA.systemDesign.slice(0,2).map(DesignItem).join("") + `<p class="more"><a href="/system-design/">All system design</a></p>`,
+    leetcode: `<p>A running tally of my LeetCode practice: problems solved by difficulty, a submission heatmap and the problems I’ve solved most recently, served as the page loads from a small Django API.</p><p class="more"><a href="/leetcode/">View the dashboard</a></p>`,
     "blog-latest": DATA.blog.slice(0,2).map(PostItem).join("") + `<p class="more"><a href="/blog/">Read the blog</a></p>`
   };
   return {title: "Afrin S. — Full-Stack Developer", html: Banner() + SECTIONS.map((s,i)=>Section(s,i,b[s.id])).join(""),
@@ -837,10 +839,27 @@ function designView(p){
     desc: clip(p.summary || p.kind), image: "/assets/logo.png",
     nav: [{label:"All system design", href:"/system-design/"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
 }
+/* The LeetCode page is prerendered as a skeleton (headings + loading slots);
+   assets/js/leetcode-dashboard.js fills the slots from the API at runtime. */
+function leetcodeView(){
+  const secs = [
+    {id:"profile", label:"Profile"},
+    {id:"activity", label:"Activity"},
+    {id:"submissions", label:"Recent submissions"}
+  ];
+  const skel = `<div class="lc-skel" aria-hidden="true"><i></i><i></i><i></i></div>`;
+  const head = `<a class="back" href="/">Back to home</a><h1 class="ptitle">LeetCode</h1>
+    <p class="lead">A live read of my LeetCode practice.</p>
+    <p>Solved counts, a submission heatmap and recent accepted problems, fetched as the page loads from a small Django API I run on Railway.</p>`;
+  return {title: "LeetCode — Afrin S.", html: head + secs.map(s=>Section(s,0,`<div class="lc-slot" data-lc="${s.id}">${skel}</div>`)).join(""),
+    desc: "Afrin S.'s LeetCode activity: problems solved by difficulty, a submission heatmap and recent accepted problems.",
+    image: "/assets/logo.png",
+    nav: [{label:"Home", href:"/"}].concat(secs.map(s=>({label:s.label, scroll:s.id})))};
+}
 
 /* ---------- Exports used by build.js to prerender routes ---------- */
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { DATA, SECTIONS, homeView, projectsView, projectView, experienceView, blogView, postView, designListView, designView, esc };
+  module.exports = { DATA, SECTIONS, homeView, projectsView, projectView, experienceView, blogView, postView, designListView, designView, leetcodeView, esc };
 }
 
 /* ---------- Router and behaviour (browser only) ---------- */
@@ -875,6 +894,7 @@ scroller.addEventListener("wheel", e => {
 }, {passive:false});
 scroller.addEventListener("scroll", () => { if(!ss.on) ss.y = scroller.scrollTop; });
 function draw(v, animate){
+  if(window.LeetCodeDashboard) window.LeetCodeDashboard.destroy();
   content.innerHTML = v.html; document.title = v.title;
   navEl.innerHTML = v.nav.map((n,i)=>`<li><a href="${n.href||"#"}" ${n.scroll?`data-scroll="${n.scroll}"`:""}><b>${num(i)}</b>${esc(n.label)}</a></li>`).join("");
   if(io) io.disconnect();
@@ -931,6 +951,8 @@ function route(){
     if(p){ key = "design/"+p.slug; v = designView(p); }
   } else if(/^\/system-design\/?$/.test(path)){
     key = "design"; v = designListView();
+  } else if(/^\/leetcode\/?$/.test(path)){
+    key = "leetcode"; v = leetcodeView();
   } else {
     const ex = DATA.experience.find(x => "experience-"+x.slug === h);
     if(ex){ key = "experience/"+ex.slug; v = experienceView(ex); }
@@ -941,6 +963,7 @@ function route(){
     draw(v, !firstDraw || animateFirst);
     firstDraw = false;
     ss.on = false; ss.y = ss.t = 0; scroller.scrollTo({top:0,behavior:"instant"}); window.scrollTo(0,0);
+    if(key === "leetcode" && window.LeetCodeDashboard) window.LeetCodeDashboard.mount(content);
   }
   setMeta(v);
   if(key === "home" && h){ const t = document.getElementById(h); if(t) goTo(t); }
