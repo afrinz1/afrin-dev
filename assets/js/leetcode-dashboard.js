@@ -9,7 +9,7 @@
   var controller = null;
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var WEEKS = 53;      /* GitHub-style: the last 53 weeks, ending today */
+  var WEEKS = 13;      /* the last ~3 months (13 weeks), ending today */
 
   /* ---------- small helpers ---------- */
   function esc(value) {
@@ -90,9 +90,9 @@
       '<div class="lc-tip" role="tooltip"></div>';
   }
 
-  /* Builds the GitHub-style grid: 53 week columns, 7 weekday rows, ending on
-     today. Missing days are zero-filled, and leap years fall out of ordinary
-     Date arithmetic, so no special casing is needed. */
+  /* Builds the GitHub-style grid: 13 week columns (the last 3 months), 7
+     weekday rows, ending on today. Missing days are zero-filled, and leap
+     years fall out of ordinary Date arithmetic, so no special casing is needed. */
   function heatmap(entries) {
     var counts = {};
     var max = 0;
@@ -148,7 +148,7 @@
     var weekdayHTML = ["", "Mon", "", "Wed", "", "Fri", ""].map(function (d) {
       return "<span>" + d + "</span>";
     }).join("");
-    var summary = "Submission activity over the last year: " + active + " active days.";
+    var summary = "Submission activity over the last 3 months: " + active + " active days.";
 
     return '<div class="lc-heat" role="img" aria-label="' + esc(summary) + '">' +
       '<div class="lc-months">' + monthHTML + "</div>" +

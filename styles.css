@@ -156,7 +156,8 @@ html.lbo{overflow:hidden}
  .entry,.post{grid-template-columns:1fr}.entry .when,.post .when{padding:0}.entry>.fig,.entry>.entry-images{grid-column:1}
  .prose .shots{grid-template-columns:1fr}
  .lead{font-size:26px}.ptitle{font-size:26px}
- .contact{grid-template-columns:1fr}
+ .contact{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+ .contact li{min-width:0;overflow-wrap:anywhere}
  .facts,.sk{grid-template-columns:76px 1fr;gap:6px 14px}
  .arch li{grid-template-columns:1fr;gap:0}
 }
