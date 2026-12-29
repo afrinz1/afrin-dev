@@ -1019,7 +1019,9 @@ function lbShow(i){
   lbNav.hidden = grp.length < 2;
 }
 function lbOpen(btn){
-  opener = btn; grp = [...btn.closest(".prose, .entry").querySelectorAll("button.thumb")]; lbShow(grp.indexOf(btn));
+  const scope = btn.closest(".prose, .entry");
+  grp = scope ? [...scope.querySelectorAll("button.thumb")] : [btn];
+  opener = btn; lbShow(grp.indexOf(btn));
   lb.hidden = false; appEl.inert = true; requestAnimationFrame(() => lb.classList.add("open"));
   document.documentElement.classList.add("lbo"); lb.querySelector(".lb-x").focus();
 }
@@ -1028,7 +1030,7 @@ function lbClose(){
   setTimeout(() => { lb.hidden = true; }, 250); if(opener) opener.focus();
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("button.thumb"); if(t){ lbOpen(t); return; }
+  const t = e.target.closest("button.thumb, button.avatar"); if(t){ lbOpen(t); return; }
   if(lb.hidden) return;
   if(e.target.closest(".lb-prev")) lbShow(gi-1);
   else if(e.target.closest(".lb-next")) lbShow(gi+1);
