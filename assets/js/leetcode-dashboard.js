@@ -9,7 +9,6 @@
   var controller = null;
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var WEEKS = 13;      /* the last ~3 months (13 weeks), ending today */
 
   /* ---------- small helpers ---------- */
   function esc(value) {
@@ -90,8 +89,9 @@
       '<div class="lc-tip" role="tooltip"></div>';
   }
 
-  /* Builds the GitHub-style grid: 13 week columns (the last 3 months), 7
-     weekday rows, ending on today. Missing days are zero-filled, and leap
+  /* Builds the GitHub-style grid for the current calendar year: Jan 1 to
+     Dec 31, padded out to whole Sun-Sat weeks so every column has 7 rows.
+     Missing days are zero-filled, days outside the year are hidden, and leap
      years fall out of ordinary Date arithmetic, so no special casing is needed. */
   function heatmap(entries) {
     var counts = {};
@@ -115,8 +115,14 @@
 
     var today = new Date();
     today.setHours(0, 0, 0, 0);
-    var start = new Date(today.getTime());
-    start.setDate(start.getDate() - today.getDay() - (WEEKS - 1) * 7);
+    var year = today.getFullYear();
+
+    /* First Sunday on/before Jan 1, through the Saturday on/after Dec 31. */
+    var start = new Date(year, 0, 1);
+    start.setDate(start.getDate() - start.getDay());
+    var end = new Date(year, 11, 31);
+    end.setDate(end.getDate() + (6 - end.getDay()));
+    var WEEKS = Math.round(((end - start) / 86400000 + 1) / 7);
 
     var months = [];
     var cells = [];
@@ -131,11 +137,11 @@
       for (var row = 0; row < 7; row++) {
         var day = new Date(start.getTime());
         day.setDate(start.getDate() + col * 7 + row);
-        var future = day.getTime() > today.getTime();
+        var hidden = day.getTime() > today.getTime() || day.getFullYear() !== year;
         var key = dayKey(day);
         var count = counts[key] || 0;
         if (count > 0) active++;
-        cells.push('<i class="lc-cell l' + level(count) + (future ? " future" : "") +
+        cells.push('<i class="lc-cell l' + level(count) + (hidden ? " future" : "") +
           '" data-date="' + key + '" data-count="' + count + '"></i>');
       }
     }
@@ -148,7 +154,7 @@
     var weekdayHTML = ["", "Mon", "", "Wed", "", "Fri", ""].map(function (d) {
       return "<span>" + d + "</span>";
     }).join("");
-    var summary = "Submission activity over the last 3 months: " + active + " active days.";
+    var summary = "Submission activity in " + year + ": " + active + " active days.";
 
     return '<div class="lc-heat" role="img" aria-label="' + esc(summary) + '">' +
       '<div class="lc-months">' + monthHTML + "</div>" +
